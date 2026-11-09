@@ -10,6 +10,10 @@
 // 地图顶点着色器一的多个静态数据改为动态
 // 动作纹理合并到一个数组中
 // 新增一个用于管理动作纹理的结构体
+// 新增简化版的动作纹理添加接口
+// 修改预定义的动作纹理及其初始化方式
+// 绘制层类设置复用纹理接口减少一个参数
+// 在地图绘制层上测试复用纹理功能
 
 #pragma once
 
@@ -41,82 +45,42 @@
 class Motion_Cycle;
 class OpenGL_Draw;
 
-struct Montion_Struct;
+struct Motion_Struct;
 
 namespace TanxlOD
 {
 	struct TexListInfor
 	{
-		Montion_Struct* TexS[32];//此结构支持最多32帧动作
+		const Motion_Struct* Motion;
 		int TexSize;
 	};
 
-	static const char* TexDirt_01				{ "Texture/TANXL_DIRT_01.png"				};
-	static const char* TexGrass_01				{ "Texture/TANXL_GRASS_01.png"				};
-	static const char* TexGrass_02				{ "Texture/TANXL_GRASS_02.png"				};
-	static const char* TexGrass_Snowy_01		{ "Texture/TANXL_GRASS_SNOWY_01.png"		};
-	static const char* TexGrass_Snowy_02		{ "Texture/TANXL_GRASS_SNOWY_02.png"		};
-	static const char* TexOcean_01				{ "Texture/TANXL_OCEAN_01.png"				};
-	static const char* TexCoin_01_64x64			{ "Texture/TANXL_COIN_01_64X64.png"			};
-	static const char* TexLockedDoor_Red		{ "Texture/TANXL_LOCKED_DOOR_RED.png"		};
-	static const char* TexLockedDoor_Blue		{ "Texture/TANXL_LOCKED_DOOR_BLUE.png"		};
-	static const char* TexSecretCore_01_64x64	{ "Texture/TANXL_SECRET_CORE_01_64X64.png"	};
-	static const char* TexHealth_01_32x32		{ "Texture/TANXL_HEALTH_01_64X64.png"		};
-	static const char* TexObject_Slot_01		{ "Texture/TANXL_OBJECT_SLOT_01_64X64.png"	};
-	static const char* TexObject_Slot_02		{ "Texture/TANXL_OBJECT_SLOT_02_64X64.png"	};
-	static const char* TexObject_Slot_03		{ "Texture/TANXL_OBJECT_SLOT_03_64X64.png"	};
-	static const char* TexObject_Slot_04		{ "Texture/TANXL_OBJECT_SLOT_04_64X64.png"	};
-	static const char* TexPrincess_01_9x11		{ "Texture/YANG_PRINCESS_01_9X11.png"		};
-	static const char* TexPrincess_01			{ "Texture/TANXL_PRINCESS_01.png"			};
-	static const char* TexPrincess_02			{ "Texture/TANXL_PRINCESS_02.png"			};
-	static const char* TexPrincess_03			{ "Texture/TANXL_PRINCESS_03.png"			};
-	static const char* TexPrincess_04			{ "Texture/TANXL_PRINCESS_04.png"			};
-	static const char* TexMedic_01_64x64		{ "Texture/TANXL_MEDIC_01_64X64.png"		};
-	static const char* TexStartMenuLogo_01		{ "Texture/TANXL_MENU_LOGO_01.png"			};
-	static const char* TexTextBackGround_01		{ "Texture/TANXL_TEXT_BACKGROUND_01.png"	};
-	static const char* TexTextBackGround_02		{ "Texture/TANXL_TEXT_BACKGROUND_02.png"	};
-	static const char* TexTextBackGround_03		{ "Texture/TANXL_TEXT_BACKGROUND_03.png"	};
-	static const char* TexTextBackGround_04		{ "Texture/TANXL_TEXT_BACKGROUND_04.png"	};
-
-	static const char* TexPrincess_01_Run[]
-	{
-		{ "Texture/TANXL_PRINCESS_01_RUN_01.png"	},
-		{ "Texture/TANXL_PRINCESS_01_RUN_02.png"	},
-		{ "Texture/TANXL_PRINCESS_01_RUN_03.png"	},
-		{ "Texture/TANXL_PRINCESS_01_RUN_04.png"	},
-		{ "Texture/TANXL_PRINCESS_01_RUN_05.png"	},
-		{ "Texture/TANXL_PRINCESS_01_RUN_06.png"	},
-		{ "Texture/TANXL_PRINCESS_01_RUN_07.png"	},
-		{ "Texture/TANXL_PRINCESS_01_RUN_08.png"	}
-	};
-
-	static const char* TexPrincess_01_Blink[]
-	{
-		{ "Texture/TANXL_PRINCESS_01_BLINK_01.png"	},
-		{ "Texture/TANXL_PRINCESS_01_BLINK_02.png"	}
-	};
-
-	static const char* TexPrincess_02_Run[]
-	{
-		{ "Texture/TANXL_PRINCESS_02_RUN_01.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_02.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_03.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_04.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_05.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_06.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_07.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_08.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_09.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_10.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_11.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_12.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_13.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_14.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_15.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_16.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_17.png"	},
-		{ "Texture/TANXL_PRINCESS_02_RUN_18.png"	}
-	};
+	static const char* TexDirt_01{ "Texture/TANXL_DIRT_01.png" };
+	static const char* TexGrass_01{ "Texture/TANXL_GRASS_01.png" };
+	static const char* TexGrass_02{ "Texture/TANXL_GRASS_02.png" };
+	static const char* TexGrass_Snowy_01{ "Texture/TANXL_GRASS_SNOWY_01.png" };
+	static const char* TexGrass_Snowy_02{ "Texture/TANXL_GRASS_SNOWY_02.png" };
+	static const char* TexOcean_01{ "Texture/TANXL_OCEAN_01.png" };
+	static const char* TexCoin_01_64x64{ "Texture/TANXL_COIN_01_64X64.png" };
+	static const char* TexLockedDoor_Red{ "Texture/TANXL_LOCKED_DOOR_RED.png" };
+	static const char* TexLockedDoor_Blue{ "Texture/TANXL_LOCKED_DOOR_BLUE.png" };
+	static const char* TexSecretCore_01_64x64{ "Texture/TANXL_SECRET_CORE_01_64X64.png" };
+	static const char* TexHealth_01_32x32{ "Texture/TANXL_HEALTH_01_64X64.png" };
+	static const char* TexObject_Slot_01{ "Texture/TANXL_OBJECT_SLOT_01_64X64.png" };
+	static const char* TexObject_Slot_02{ "Texture/TANXL_OBJECT_SLOT_02_64X64.png" };
+	static const char* TexObject_Slot_03{ "Texture/TANXL_OBJECT_SLOT_03_64X64.png" };
+	static const char* TexObject_Slot_04{ "Texture/TANXL_OBJECT_SLOT_04_64X64.png" };
+	static const char* TexPrincess_01_9x11{ "Texture/YANG_PRINCESS_01_9X11.png" };
+	static const char* TexPrincess_01{ "Texture/TANXL_PRINCESS_01.png" };
+	static const char* TexPrincess_02{ "Texture/TANXL_PRINCESS_02.png" };
+	static const char* TexPrincess_03{ "Texture/TANXL_PRINCESS_03.png" };
+	static const char* TexPrincess_04{ "Texture/TANXL_PRINCESS_04.png" };
+	static const char* TexMedic_01_64x64{ "Texture/TANXL_MEDIC_01_64X64.png" };
+	static const char* TexStartMenuLogo_01{ "Texture/TANXL_MENU_LOGO_01.png" };
+	static const char* TexTextBackGround_01{ "Texture/TANXL_TEXT_BACKGROUND_01.png" };
+	static const char* TexTextBackGround_02{ "Texture/TANXL_TEXT_BACKGROUND_02.png" };
+	static const char* TexTextBackGround_03{ "Texture/TANXL_TEXT_BACKGROUND_03.png" };
+	static const char* TexTextBackGround_04{ "Texture/TANXL_TEXT_BACKGROUND_04.png" };
 
 	static const char* TexEquipment[]
 	{
@@ -127,24 +91,6 @@ namespace TanxlOD
 		{ "Texture/Equipment/TANXL_EQUIPMENT_04_SECRETCORE.png"		},
 		{ "Texture/Equipment/TANXL_EQUIPMENT_05_RED_KEY_CARD.png"	},
 		{ "Texture/Equipment/TANXL_EQUIPMENT_06_BLUE_KEY_CARD.png"	}
-	};
-
-	static const char* TexPrincess_04_Run[]
-	{
-		{ "Texture/TANXL_PRINCESS_04_RUN_01.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_02.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_03.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_04.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_05.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_06.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_07.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_08.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_09.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_10.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_11.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_12.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_13.png"	},
-		{ "Texture/TANXL_PRINCESS_04_RUN_14.png"	}
 	};
 
 	void framebuffer_size_callback(GLFWwindow* window, int width, int height);
@@ -579,7 +525,7 @@ public:
 
 	void Init_Shader(const char* VertShader_Program, const char* FragShader_Program, int Coord_Counts = 0);
 
-	void Set_ReuseTexture(int Shader_Location, int Textrue_Target, const char* Texture);
+	void Set_ReuseTexture(int Shader_Location, const char* Texture);
 
 	void Draw_Layer(int Coord_Counts);
 
@@ -723,6 +669,7 @@ private:
 	Layer* MiddleLayer;
 	Layer* GameTalkLayer;
 	Layer* GameStateLayer;
+	Layer* GameEventLayer;
 	Layer* PlayerHealthLayer;
 	Layer* AdjustPlayerLayer;
 	Layer* StartMenuLayer;
@@ -745,9 +692,10 @@ inline void Layer::Init_Shader(const char* VertShader_Program, const char* FragS
 	_Shader_Program = OpenGL_Render::createShaderProgram(VertShader_Program, FragShader_Program);
 }
 
-inline void Layer::Set_ReuseTexture(int Shader_Location, int Textrue_Target, const char* Texture)//Init only once
+inline void Layer::Set_ReuseTexture(int Shader_Location, const char* Texture)//Init only once
 {
-	_ReuseInfor.push_back(new ReuseTextureInfor(Shader_Location, Textrue_Target, Texture));
+	static int Reinit_Textrue_Target{ 5 };
+	_ReuseInfor.push_back(new ReuseTextureInfor(Shader_Location, Reinit_Textrue_Target++, Texture));
 }
 
 inline void Layer::Draw_Layer(int Coord_Counts)
@@ -792,9 +740,9 @@ inline void Layer::Reload_Texture()
 	}
 }
 
-struct Montion_Struct
+struct Motion_Struct
 {
-	Montion_Struct(const char* Image, double Delta_Time);
+	Motion_Struct(const char* Image, double Delta_Time);
 
 	const char* _Image;
 	double _Delta_Time;
@@ -808,6 +756,8 @@ public:
 	~Motion_Cycle();
 
 	void Append_Montion_Image(const char* Motion_Image, double Delta_Time);
+
+	void Append_Montion_Image(const TanxlOD::TexListInfor TexList);
 
 	void Start_Motion(double Delta_Time);
 
@@ -825,10 +775,86 @@ private:
 	bool _Idle_Status{ false };
 	bool _Reverse_Cycle;
 	bool _Direction{ true };
-	std::vector<Montion_Struct*> _MotionS;
+	std::vector<Motion_Struct*> _MotionS;
 	const char* _Idle_Image;
 
 	OpenGL_Draw* _DrawEngine;
 };
+
+namespace TanxlOD
+{
+	static const Motion_Struct TexPrincess_01_Run[]
+	{
+		{ "Texture/TANXL_PRINCESS_01_RUN_01.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_02.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_03.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_04.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_03.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_02.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_01.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_05.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_06.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_07.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_08.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_07.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_06.png", 3 },
+		{ "Texture/TANXL_PRINCESS_01_RUN_05.png", 3 }
+	};
+
+	static const TexListInfor Princess_01_Run{ TexPrincess_01_Run , 14 };
+
+	static const Motion_Struct TexPrincess_01_Blink[]
+	{
+		{ "Texture/TANXL_PRINCESS_01_BLINK_01.png", 15},
+		{ "Texture/TANXL_PRINCESS_01_BLINK_02.png", 10},
+		{ "Texture/TANXL_PRINCESS_01_BLINK_01.png", 15}
+	};
+
+	static const TexListInfor Princess_01_Blink{ TexPrincess_01_Blink , 3 };
+
+	static const Motion_Struct TexPrincess_02_Run[]
+	{
+		{ "Texture/TANXL_PRINCESS_02_RUN_01.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_02.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_03.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_04.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_05.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_06.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_07.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_08.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_09.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_10.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_11.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_12.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_13.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_14.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_15.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_16.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_17.png", 2 },
+		{ "Texture/TANXL_PRINCESS_02_RUN_18.png", 2 }
+	};
+
+	static const TexListInfor Princess_02_Run{ TexPrincess_02_Run , 18 };
+
+	static const Motion_Struct TexPrincess_04_Run[]
+	{
+		{ "Texture/TANXL_PRINCESS_04_RUN_01.png", 3},
+		{ "Texture/TANXL_PRINCESS_04_RUN_02.png", 3},
+		{ "Texture/TANXL_PRINCESS_04_RUN_03.png", 2},
+		{ "Texture/TANXL_PRINCESS_04_RUN_04.png", 3},
+		{ "Texture/TANXL_PRINCESS_04_RUN_05.png", 3},
+		{ "Texture/TANXL_PRINCESS_04_RUN_06.png", 2},
+		{ "Texture/TANXL_PRINCESS_04_RUN_07.png", 3},
+		{ "Texture/TANXL_PRINCESS_04_RUN_08.png", 3},
+		{ "Texture/TANXL_PRINCESS_04_RUN_09.png", 2},
+		{ "Texture/TANXL_PRINCESS_04_RUN_10.png", 3},
+		{ "Texture/TANXL_PRINCESS_04_RUN_11.png", 3},
+		{ "Texture/TANXL_PRINCESS_04_RUN_12.png", 2},
+		{ "Texture/TANXL_PRINCESS_04_RUN_13.png", 3},
+		{ "Texture/TANXL_PRINCESS_04_RUN_14.png", 3}
+	};
+
+	static const TexListInfor Princess_04_Run{ TexPrincess_04_Run , 14 };
+}
 
 #endif

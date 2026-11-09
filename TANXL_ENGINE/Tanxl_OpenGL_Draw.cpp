@@ -26,7 +26,7 @@ OpenGL_Draw::OpenGL_Draw(int ScreenWidth, int ScreenHeight, bool Window_Adjust) 
 _Screen_Length(ScreenWidth, ScreenHeight), _Main_Window(nullptr), _Window_Adjust_Enable(Window_Adjust),
 _Clear_Function(true), _PreLoads(0), _StateInfor(), Tanxl_ClassBase("1.4"), StartMenuLayer(new Layer(this)),
 AdjustPlayerLayer(new Layer(this)), PlayerHealthLayer(new Layer(this)), GameStateLayer(new Layer(this)),
-GameTalkLayer(new Layer(this)), MiddleLayer(new Layer(this)) {}
+GameEventLayer(new Layer(this)), GameTalkLayer(new Layer(this)), MiddleLayer(new Layer(this)) {}
 
 void OpenGL_Draw::Init_Texture_Slot()
 {
@@ -93,6 +93,7 @@ void OpenGL_Draw::init(GameStateBase* State)
 	MiddleLayer->Init_Shader("Shader/Tanxl_State_03_VertShader.glsl", "Shader/Tanxl_Game_01_FragShader.glsl", 6 * 30);
 	GameTalkLayer->Init_Shader("Shader/Tanxl_GameUI_02_VertShader.glsl", "Shader/Tanxl_Game_01_FragShader.glsl", 12);
 	GameStateLayer->Init_Shader("Shader/Tanxl_State_01_VertShader.glsl", "Shader/Tanxl_Game_01_FragShader.glsl");
+	GameEventLayer->Init_Shader("Shader/Tanxl_State_04_VertShader.glsl", "Shader/Tanxl_Game_01_FragShader.glsl");
 	PlayerHealthLayer->Init_Shader("Shader/Tanxl_GameUI_01_VertShader.glsl", "Shader/Tanxl_Game_01_FragShader.glsl");
 	AdjustPlayerLayer->Init_Shader("Shader/Tanxl_Player_01_VertShader.glsl", "Shader/Tanxl_Game_01_FragShader.glsl", 6);
 	StartMenuLayer->Init_Shader("Shader/Tanxl_State_02_VertShader.glsl", "Shader/Tanxl_Game_01_FragShader.glsl", 6);
@@ -140,6 +141,10 @@ void OpenGL_Draw::init(GameStateBase* State)
 	GameStateLayer->Set_UniformValue(2, this->_Scene_Int._Coord_Y);//SHeight
 	GameStateLayer->Set_UniformValue(3, this->_Scene_Int._Coord_X);//SWidth
 	GameStateLayer->Set_UniformValue(6, this->_PreLoads);//PreLoads
+	
+	GameEventLayer->Set_UniformValue(2, this->_Scene_Int._Coord_Y);//SHeight
+	GameEventLayer->Set_UniformValue(3, this->_Scene_Int._Coord_X);//SWidth
+	GameEventLayer->Set_UniformValue(6, this->_PreLoads);//PreLoads
 
 	Init_Texture_Slot();
 
@@ -184,69 +189,22 @@ void OpenGL_Draw::init(GameStateBase* State)
 	
 
 	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Reuse_Slot[0], this));
-	this->_MotionS.at(0)->Append_Montion_Image(TanxlOD::TexPrincess_01_Blink[0], 15);
-	this->_MotionS.at(0)->Append_Montion_Image(TanxlOD::TexPrincess_01_Blink[1], 10);
-	this->_MotionS.at(0)->Append_Montion_Image(TanxlOD::TexPrincess_01_Blink[0], 15);
+	this->_MotionS.at(0)->Append_Montion_Image(TanxlOD::Princess_01_Blink);
 	this->_MotionS.at(0)->Append_Montion_Image(TanxlOD::TexPrincess_01, 250);
 
 	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Reuse_Slot[0], this, true));
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[0], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[1], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[2], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[3], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[4], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[5], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[6], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[7], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[8], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[9], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[10], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[11], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[12], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[13], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[14], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[15], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[16], 2);
-	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::TexPrincess_02_Run[17], 2);
+	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::Princess_02_Run);
 	this->_MotionS.at(1)->Set_Idle_Image(TanxlOD::TexPrincess_02);
 
 	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Reuse_Slot[0], this));
 	this->_MotionS.at(2)->Set_Idle_Image(TanxlOD::TexPrincess_03);
 
 	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Reuse_Slot[0], this, true));
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[0], 3);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[1], 3);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[2], 2);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[3], 3);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[4], 3);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[5], 2);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[6], 3);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[7], 3);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[8], 2);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[9], 3);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[10], 3);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[11], 2);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[12], 3);
-	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::TexPrincess_04_Run[13], 3);
-
+	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::Princess_04_Run);
 	this->_MotionS.at(3)->Set_Idle_Image(TanxlOD::TexPrincess_04);
 
 	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Reuse_Slot[0], this));
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[0], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[1], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[2], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[3], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[2], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[1], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[0], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[4], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[5], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[6], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[7], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[6], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[5], 3);
-	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::TexPrincess_01_Run[4], 3);
-
+	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::Princess_01_Run);
 	this->_MotionS.at(4)->Set_Idle_Image(TanxlOD::TexPrincess_01);
 
 	AdjustPlayerLayer->Set_UniformValue(6, this->_Texture_Reuse_Slot[0]);
@@ -266,13 +224,13 @@ void OpenGL_Draw::init(GameStateBase* State)
 
 	StartMenuLayer->Set_UniformValue(2, this->_Texture_Reuse_Slot[3]);
 
-	GameStateLayer->Set_UniformValue(8, 9);
-	GameStateLayer->Set_UniformValue(9, 10);
-	GameStateLayer->Set_UniformValue(10, 11);
-	GameStateLayer->Set_UniformValue(11, this->_Texture_Reuse_Slot[4]);
-	GameStateLayer->Set_UniformValue(12, this->_Texture_Reuse_Slot[5]);
-	GameStateLayer->Set_UniformValue(13, 12);
-	GameStateLayer->Set_UniformValue(14, 13);
+	GameEventLayer->Set_ReuseTexture(8, TanxlOD::TexOcean_01);
+	GameEventLayer->Set_ReuseTexture(9, TanxlOD::TexDirt_01);
+	GameEventLayer->Set_ReuseTexture(10, TanxlOD::TexCoin_01_64x64);
+	GameEventLayer->Set_ReuseTexture(11, TanxlOD::TexMedic_01_64x64);
+	GameEventLayer->Set_ReuseTexture(12, TanxlOD::TexSecretCore_01_64x64);
+	GameEventLayer->Set_ReuseTexture(13, TanxlOD::TexLockedDoor_Red);
+	GameEventLayer->Set_ReuseTexture(14, TanxlOD::TexLockedDoor_Blue);
 
 	glBindVertexArray(0);
 
@@ -403,6 +361,8 @@ void OpenGL_Draw::Update_VertData(glm::ivec2* StateInfor)
 	{
 		std::string Tag{ "Infor[" + std::to_string(i) + "]" };
 		GameStateLayer->Set_UniformValue(Tag.c_str(), StateInfor[i]);
+
+		GameEventLayer->Set_UniformValue(Tag.c_str(), StateInfor[i]);
 
 #if _TANXL_OPENGLDRAW_RELOAD_STATE_DATA_OUTPUT_
 
@@ -570,8 +530,16 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 			GameStateLayer->Set_UniformValue(7, 0);
 			GameStateLayer->Draw_Layer(this->_StateInfor_Size * 6);
 
-			GameStateLayer->Set_UniformValue(7, 1);
-			GameStateLayer->Draw_Layer(this->_StateInfor_Size * 6);
+			GameEventLayer->Reload_Texture();
+			GameEventLayer->Draw_Layer(this->_StateInfor_Size * 6);
+
+			Reinit_Texture(5, TanxlOD::TexGrass_01);
+			Reinit_Texture(6, TanxlOD::TexGrass_02);
+			Reinit_Texture(7, TanxlOD::TexGrass_Snowy_01);
+			Reinit_Texture(8, TanxlOD::TexGrass_Snowy_02);
+			Reinit_Texture(9, TanxlOD::TexOcean_01);
+			this->_Texture_Reuse_Slot[12] = 10;
+			Reinit_Texture(this->_Texture_Reuse_Slot[12], TanxlOD::TexDirt_01);
 
 			AdjustPlayerLayer->Draw_Layer();
 
@@ -614,8 +582,16 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 			GameStateLayer->Set_UniformValue(7, 0);
 			GameStateLayer->Draw_Layer(this->_StateInfor_Size * 6);
 
-			GameStateLayer->Set_UniformValue(7, 1);
-			GameStateLayer->Draw_Layer(this->_StateInfor_Size * 6);
+			GameEventLayer->Reload_Texture();
+			GameEventLayer->Draw_Layer(this->_StateInfor_Size * 6);
+
+			Reinit_Texture(5, TanxlOD::TexGrass_01);
+			Reinit_Texture(6, TanxlOD::TexGrass_02);
+			Reinit_Texture(7, TanxlOD::TexGrass_Snowy_01);
+			Reinit_Texture(8, TanxlOD::TexGrass_Snowy_02);
+			Reinit_Texture(9, TanxlOD::TexOcean_01);
+			this->_Texture_Reuse_Slot[12] = 10;
+			Reinit_Texture(this->_Texture_Reuse_Slot[12], TanxlOD::TexDirt_01);
 
 			AdjustPlayerLayer->Draw_Layer();
 
@@ -671,8 +647,16 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 		GameStateLayer->Set_UniformValue(7, 0);
 		GameStateLayer->Draw_Layer(this->_StateInfor_Size * 6);
 
-		GameStateLayer->Set_UniformValue(7, 1);
-		GameStateLayer->Draw_Layer(this->_StateInfor_Size * 6);
+		GameEventLayer->Reload_Texture();
+		GameEventLayer->Draw_Layer(this->_StateInfor_Size * 6);
+
+		Reinit_Texture(5, TanxlOD::TexGrass_01);
+		Reinit_Texture(6, TanxlOD::TexGrass_02);
+		Reinit_Texture(7, TanxlOD::TexGrass_Snowy_01);
+		Reinit_Texture(8, TanxlOD::TexGrass_Snowy_02);
+		Reinit_Texture(9, TanxlOD::TexOcean_01);
+		this->_Texture_Reuse_Slot[12] = 10;
+		Reinit_Texture(this->_Texture_Reuse_Slot[12], TanxlOD::TexDirt_01);
 
 		AdjustPlayerLayer->Draw_Layer();
 
@@ -839,6 +823,9 @@ void OpenGL_Draw::Render_Once(GameStateBase* State)
 
 		GameStateLayer->Set_UniformValue(4, State->Get_State_Loc()._Coord_X);//State_MoveX
 		GameStateLayer->Set_UniformValue(5, State->Get_State_Loc()._Coord_Y);//State_MoveY
+		
+		GameEventLayer->Set_UniformValue(4, State->Get_State_Loc()._Coord_X);//State_MoveX
+		GameEventLayer->Set_UniformValue(5, State->Get_State_Loc()._Coord_Y);//State_MoveY
 
 		PlayerHealthLayer->Set_UniformValue(15, this->_Texture_Reuse_Slot[10]);//EquipmentA
 		PlayerHealthLayer->Set_UniformValue(16, this->_Texture_Reuse_Slot[11]);//EquipmentB
@@ -875,13 +862,22 @@ Motion_Cycle::Motion_Cycle(int Motion_Id, OpenGL_Draw* DrawEngine, bool Reverse_
 
 Motion_Cycle::~Motion_Cycle()
 {
-	std::vector<Montion_Struct*>().swap(this->_MotionS);
+	std::vector<Motion_Struct*>().swap(this->_MotionS);
 }
 
 void Motion_Cycle::Append_Montion_Image(const char* Motion_Image, double Delta_Time)
 {
-	this->_MotionS.push_back(new Montion_Struct(Motion_Image, Delta_Time));
+	this->_MotionS.push_back(new Motion_Struct(Motion_Image, Delta_Time));
 	this->_Motion_Count++;
+}
+
+void Motion_Cycle::Append_Montion_Image(const TanxlOD::TexListInfor TexList)
+{
+	for (int i{ 0 }; i < TexList.TexSize; ++i)
+	{
+		this->_MotionS.push_back(new Motion_Struct(TexList.Motion[i]._Image, TexList.Motion[i]._Delta_Time));
+		this->_Motion_Count++;
+	}
 }
 
 void Motion_Cycle::Start_Motion(double Delta_Time)
@@ -953,7 +949,7 @@ void Motion_Cycle::Idle_Image()//无操作画面
 	}
 }
 
-Montion_Struct::Montion_Struct(const char* Image, double Delta_Time) :_Image(Image), _Delta_Time(Delta_Time) {}
+Motion_Struct::Motion_Struct(const char* Image, double Delta_Time) :_Image(Image), _Delta_Time(Delta_Time) {}
 
 GameScene::~GameScene() {};
 
