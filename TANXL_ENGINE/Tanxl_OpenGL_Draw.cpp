@@ -137,6 +137,7 @@ void OpenGL_Draw::init(GameStateBase* State)
 	PlayerHealthLayer->Set_UniformValue(5, -0.90f);//HP UI MoveY
 	PlayerHealthLayer->Set_UniformValue(6, Character->Health()->Get_MaxHealth() + 2);//Health Init
 	PlayerHealthLayer->Set_UniformValue(7, this->_Health_Image_Margin);
+	PlayerHealthLayer->Set_UniformValue(14, Health_Slot_Length);
 
 	GameStateLayer->Set_UniformValue(2, this->_Scene_Int._Coord_Y);//SHeight
 	GameStateLayer->Set_UniformValue(3, this->_Scene_Int._Coord_X);//SWidth
@@ -148,81 +149,46 @@ void OpenGL_Draw::init(GameStateBase* State)
 
 	Init_Texture_Slot();
 
-	//State_Square Part 0~6  Adjust random range when number of textures change 
-	Reinit_Texture(5, TanxlOD::TexGrass_01);
-	Reinit_Texture(6, TanxlOD::TexGrass_02);
-	Reinit_Texture(7, TanxlOD::TexGrass_Snowy_01);
-	Reinit_Texture(8, TanxlOD::TexGrass_Snowy_02);
-	Reinit_Texture(9, TanxlOD::TexOcean_01);
-	this->_Texture_Reuse_Slot[12] = 10;
-	Reinit_Texture(this->_Texture_Reuse_Slot[12], TanxlOD::TexDirt_01);
-	Reinit_Texture(11, TanxlOD::TexCoin_01_64x64);
-	Reinit_Texture(12, TanxlOD::TexLockedDoor_Red);
-	Reinit_Texture(13, TanxlOD::TexLockedDoor_Blue);
-
-	this->_Texture_Reuse_Slot[0] = 14; 
-	Reinit_Texture(this->_Texture_Reuse_Slot[0], TanxlOD::TexPrincess_01);
-	this->_Texture_Reuse_Slot[1] = 15; 
-	Reinit_Texture(this->_Texture_Reuse_Slot[1], TanxlOD::TexHealth_01_32x32);
-	this->_Texture_Reuse_Slot[2] = 16;
-	Reinit_Texture(this->_Texture_Reuse_Slot[2], TanxlOD::TexPrincess_01_9x11);
-	this->_Texture_Reuse_Slot[3] = 17; 
-	Reinit_Texture(this->_Texture_Reuse_Slot[3], TanxlOD::TexStartMenuLogo_01);
-	this->_Texture_Reuse_Slot[4] = 18; 
-	Reinit_Texture(this->_Texture_Reuse_Slot[4], TanxlOD::TexMedic_01_64x64);
-	this->_Texture_Reuse_Slot[5] = 19; 
-	Reinit_Texture(this->_Texture_Reuse_Slot[5], TanxlOD::TexSecretCore_01_64x64);
-	this->_Texture_Reuse_Slot[6] = 20; 
-	Reinit_Texture(this->_Texture_Reuse_Slot[6], TanxlOD::TexObject_Slot_01);
-	this->_Texture_Reuse_Slot[7] = 21; 
-	Reinit_Texture(this->_Texture_Reuse_Slot[7], TanxlOD::TexObject_Slot_02);
-	this->_Texture_Reuse_Slot[8] = 22; 
-	Reinit_Texture(this->_Texture_Reuse_Slot[8], TanxlOD::TexObject_Slot_03);
-	this->_Texture_Reuse_Slot[9] = 23; 
-	Reinit_Texture(this->_Texture_Reuse_Slot[9], TanxlOD::TexObject_Slot_04);
-	this->_Texture_Reuse_Slot[10] = 24; 
-	Reinit_Texture(this->_Texture_Reuse_Slot[10], TanxlOD::TexEquipment[0]);
-	this->_Texture_Reuse_Slot[11] = 25;
-	Reinit_Texture(this->_Texture_Reuse_Slot[11], TanxlOD::TexEquipment[0]);
-	this->_Texture_Reuse_Slot[12] = 26;
-	Reinit_Texture(this->_Texture_Reuse_Slot[12], TanxlOD::TexTextBackGround_01);
-	
-
-	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Reuse_Slot[0], this));
+	this->_MotionS.push_back(new Motion_Cycle(5, this));
 	this->_MotionS.at(0)->Append_Montion_Image(TanxlOD::Princess_01_Blink);
 	this->_MotionS.at(0)->Append_Montion_Image(TanxlOD::TexPrincess_01, 250);
 
-	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Reuse_Slot[0], this, true));
+	this->_MotionS.push_back(new Motion_Cycle(5, this, true));
 	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::Princess_02_Run);
 	this->_MotionS.at(1)->Set_Idle_Image(TanxlOD::TexPrincess_02);
 
-	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Reuse_Slot[0], this));
+	this->_MotionS.push_back(new Motion_Cycle(5, this));
 	this->_MotionS.at(2)->Set_Idle_Image(TanxlOD::TexPrincess_03);
 
-	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Reuse_Slot[0], this, true));
+	this->_MotionS.push_back(new Motion_Cycle(5, this, true));
 	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::Princess_04_Run);
 	this->_MotionS.at(3)->Set_Idle_Image(TanxlOD::TexPrincess_04);
 
-	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Reuse_Slot[0], this));
+	this->_MotionS.push_back(new Motion_Cycle(5, this));
 	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::Princess_01_Run);
 	this->_MotionS.at(4)->Set_Idle_Image(TanxlOD::TexPrincess_01);
 
-	AdjustPlayerLayer->Set_UniformValue(6, this->_Texture_Reuse_Slot[0]);
+	AdjustPlayerLayer->Set_UniformValue(6, 5);
 
-	GameTalkLayer->Set_UniformValue(2, this->_Texture_Reuse_Slot[0]);
-	GameTalkLayer->Set_UniformValue(3, this->_Texture_Reuse_Slot[12]);
+	GameTalkLayer->Set_ReuseTexture(2, TanxlOD::TexPrincess_01);
+	GameTalkLayer->Set_ReuseTexture(3, TanxlOD::TexTextBackGround_01);
 
-	PlayerHealthLayer->Set_UniformValue(8, this->_Texture_Reuse_Slot[1]);
-	PlayerHealthLayer->Set_UniformValue(9, this->_Texture_Reuse_Slot[2]);
-	PlayerHealthLayer->Set_UniformValue(10, this->_Texture_Reuse_Slot[6]);
-	PlayerHealthLayer->Set_UniformValue(11, this->_Texture_Reuse_Slot[7]);
-	PlayerHealthLayer->Set_UniformValue(12, this->_Texture_Reuse_Slot[8]);
-	PlayerHealthLayer->Set_UniformValue(13, this->_Texture_Reuse_Slot[9]);
-	PlayerHealthLayer->Set_UniformValue(14, Health_Slot_Length);
-	PlayerHealthLayer->Set_UniformValue(15, this->_Texture_Reuse_Slot[10]);
-	PlayerHealthLayer->Set_UniformValue(16, this->_Texture_Reuse_Slot[11]);
+	PlayerHealthLayer->Set_ReuseTexture(8, TanxlOD::TexHealth_01_32x32);
+	PlayerHealthLayer->Set_ReuseTexture(9, TanxlOD::TexPrincess_01_9x11);
+	PlayerHealthLayer->Set_ReuseTexture(10, TanxlOD::TexObject_Slot_01);
+	PlayerHealthLayer->Set_ReuseTexture(11, TanxlOD::TexObject_Slot_02);
+	PlayerHealthLayer->Set_ReuseTexture(12, TanxlOD::TexObject_Slot_03);
+	PlayerHealthLayer->Set_ReuseTexture(13, TanxlOD::TexObject_Slot_04);
+	PlayerHealthLayer->Set_ReuseTexture(15, TanxlOD::TexEquipment[0]);
+	PlayerHealthLayer->Set_ReuseTexture(16, TanxlOD::TexEquipment[0]);
 
-	StartMenuLayer->Set_UniformValue(2, this->_Texture_Reuse_Slot[3]);
+	StartMenuLayer->Set_ReuseTexture(2, TanxlOD::TexStartMenuLogo_01);
+
+	GameStateLayer->Set_ReuseTexture(TanxlOD::TexGrass_01);
+	GameStateLayer->Set_ReuseTexture(TanxlOD::TexGrass_02);
+	GameStateLayer->Set_ReuseTexture(TanxlOD::TexGrass_Snowy_01);
+	GameStateLayer->Set_ReuseTexture(TanxlOD::TexGrass_Snowy_02);
+	GameStateLayer->Set_ReuseTexture(TanxlOD::TexOcean_01);
 
 	GameEventLayer->Set_ReuseTexture(8, TanxlOD::TexOcean_01);
 	GameEventLayer->Set_ReuseTexture(9, TanxlOD::TexDirt_01);
@@ -440,6 +406,39 @@ void OpenGL_Draw::Reinit_Texture(int CurrentId, const char* Texture)
 	glBindTexture(GL_TEXTURE_2D, OpenGL_Render::loadTexture(Texture));
 }
 
+void OpenGL_Draw::Reload_MotionTexture()
+{
+	static InsertEventBase* IEB{ &InsertEventBase::GetInsertBase() };
+	unsigned Insert_Status{ IEB->Get_Insert_Status() };
+	if (this->_Game_Status == GAME_PLAYER_ACTIVE)
+	{
+		static unsigned LastStatus{ Insert_Status };
+		if (Insert_Status & 0x01)
+			this->_MotionS.at(4)->Start_Motion(this->_Delta_Time * 100);
+		else if (Insert_Status & 0x02)
+			this->_MotionS.at(1)->Start_Motion(this->_Delta_Time * 100);
+		else if (Insert_Status & 0x04)
+			this->_MotionS.at(2)->Idle_Image();
+		else if (Insert_Status & 0x08)
+			this->_MotionS.at(3)->Start_Motion(this->_Delta_Time * 100);
+		else
+		{
+			if (LastStatus & 0x01)
+				this->_MotionS.at(0)->Start_Motion(this->_Delta_Time * 100);
+			else if (LastStatus & 0x02)
+				this->_MotionS.at(1)->Idle_Image();
+			else if (LastStatus & 0x04)
+				this->_MotionS.at(2)->Idle_Image();
+			else if (LastStatus & 0x08)
+				this->_MotionS.at(3)->Idle_Image();
+			else
+				this->_MotionS.at(0)->Start_Motion(this->_Delta_Time * 100);
+		}
+		if (Insert_Status != 0)
+			LastStatus = Insert_Status;
+	}
+}
+
 void OpenGL_Draw::Destroy_Window()
 {
 	glfwDestroyWindow(_Main_Window);
@@ -484,7 +483,7 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 	static int Last_Equipment_Id_0{ 0 };
 	static int Last_Equipment_Id_1{ 0 };
 
-	if (Character->Equip()->Get_Equipment_Id_0() != Last_Equipment_Id_0)
+	/*if (Character->Equip()->Get_Equipment_Id_0() != Last_Equipment_Id_0)
 	{
 		Last_Equipment_Id_0 = Character->Equip()->Get_Equipment_Id_0();
 		Reinit_Texture(this->_Texture_Reuse_Slot[10], TanxlOD::TexEquipment[Last_Equipment_Id_0]);
@@ -495,7 +494,7 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 		Last_Equipment_Id_1 = Character->Equip()->Get_Equipment_Id_1();
 		Reinit_Texture(this->_Texture_Reuse_Slot[11], TanxlOD::TexEquipment[Last_Equipment_Id_1]);
 		PlayerHealthLayer->Set_UniformValue(16, this->_Texture_Reuse_Slot[11]);
-	}
+	}*/
 
 	glBindVertexArray(_vao[1]);
 
@@ -527,27 +526,25 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 			this->_Game_Status = GAME_PLAYER_ACTIVE;
 			Character->Health()->Set_Health(22, 22);
 
+			GameStateLayer->Reload_Texture();
 			GameStateLayer->Set_UniformValue(7, 0);
 			GameStateLayer->Draw_Layer(this->_StateInfor_Size * 6);
 
 			GameEventLayer->Reload_Texture();
 			GameEventLayer->Draw_Layer(this->_StateInfor_Size * 6);
 
-			Reinit_Texture(5, TanxlOD::TexGrass_01);
-			Reinit_Texture(6, TanxlOD::TexGrass_02);
-			Reinit_Texture(7, TanxlOD::TexGrass_Snowy_01);
-			Reinit_Texture(8, TanxlOD::TexGrass_Snowy_02);
-			Reinit_Texture(9, TanxlOD::TexOcean_01);
-			this->_Texture_Reuse_Slot[12] = 10;
-			Reinit_Texture(this->_Texture_Reuse_Slot[12], TanxlOD::TexDirt_01);
-
+			Reload_MotionTexture();
 			AdjustPlayerLayer->Draw_Layer();
 
 			PlayerHealthLayer->Set_UniformValue(6, Character->Health()->Check_Health() + 2);
+			PlayerHealthLayer->Reload_Texture();
 			PlayerHealthLayer->Draw_Layer((6 + Health_Slot_Length) * 6);
 
 			if (this->_Is_Scene_Stop)
+			{
+				GameTalkLayer->Reload_Texture();
 				GameTalkLayer->Draw_Layer();
+			}
 		}
 		else
 		{
@@ -579,60 +576,31 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 		{
 			this->_Game_Status = GAME_PLAYER_DEAD;
 			
+			GameStateLayer->Reload_Texture();
 			GameStateLayer->Set_UniformValue(7, 0);
 			GameStateLayer->Draw_Layer(this->_StateInfor_Size * 6);
 
 			GameEventLayer->Reload_Texture();
 			GameEventLayer->Draw_Layer(this->_StateInfor_Size * 6);
 
-			Reinit_Texture(5, TanxlOD::TexGrass_01);
-			Reinit_Texture(6, TanxlOD::TexGrass_02);
-			Reinit_Texture(7, TanxlOD::TexGrass_Snowy_01);
-			Reinit_Texture(8, TanxlOD::TexGrass_Snowy_02);
-			Reinit_Texture(9, TanxlOD::TexOcean_01);
-			this->_Texture_Reuse_Slot[12] = 10;
-			Reinit_Texture(this->_Texture_Reuse_Slot[12], TanxlOD::TexDirt_01);
-
+			Reload_MotionTexture();
 			AdjustPlayerLayer->Draw_Layer();
 
 			PlayerHealthLayer->Set_UniformValue(6, Character->Health()->Check_Health() + 2);
+			PlayerHealthLayer->Reload_Texture();
 			PlayerHealthLayer->Draw_Layer((6 + Health_Slot_Length) * 6);
 
 			if (this->_Is_Scene_Stop)
+			{
+				GameTalkLayer->Reload_Texture();
 				GameTalkLayer->Draw_Layer();
+			}
 		}
 
 		this->_Middle_Frame += this->_Delta_Time * 100;
 	}
 	else
 	{
-		unsigned Insert_Status{ IEB->Get_Insert_Status() };
-		if (this->_Game_Status == GAME_PLAYER_ACTIVE)
-		{
-			static unsigned LastStatus{ Insert_Status };
-			if (Insert_Status & 0x01)
-				this->_MotionS.at(4)->Start_Motion(this->_Delta_Time * 100);
-			else if (Insert_Status & 0x02)
-				this->_MotionS.at(1)->Start_Motion(this->_Delta_Time * 100);
-			else if (Insert_Status & 0x04)
-				this->_MotionS.at(2)->Idle_Image();
-			else if (Insert_Status & 0x08)
-				this->_MotionS.at(3)->Start_Motion(this->_Delta_Time * 100);
-			else
-			{
-				if (LastStatus & 0x01)
-					this->_MotionS.at(0)->Start_Motion(this->_Delta_Time * 100);
-				else if (LastStatus & 0x02)
-					this->_MotionS.at(1)->Idle_Image();
-				else if (LastStatus & 0x04)
-					this->_MotionS.at(2)->Idle_Image();
-				else if (LastStatus & 0x08)
-					this->_MotionS.at(3)->Idle_Image();
-			}
-			if (Insert_Status != 0)
-				LastStatus = Insert_Status;
-		}
-
 		if (_Draw_Status == 3)
 		{
 			_Draw_Status = 4;
@@ -644,27 +612,25 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 
 		this->_Middle_Frame = 0;
 
+		GameStateLayer->Reload_Texture();
 		GameStateLayer->Set_UniformValue(7, 0);
 		GameStateLayer->Draw_Layer(this->_StateInfor_Size * 6);
 
 		GameEventLayer->Reload_Texture();
 		GameEventLayer->Draw_Layer(this->_StateInfor_Size * 6);
 
-		Reinit_Texture(5, TanxlOD::TexGrass_01);
-		Reinit_Texture(6, TanxlOD::TexGrass_02);
-		Reinit_Texture(7, TanxlOD::TexGrass_Snowy_01);
-		Reinit_Texture(8, TanxlOD::TexGrass_Snowy_02);
-		Reinit_Texture(9, TanxlOD::TexOcean_01);
-		this->_Texture_Reuse_Slot[12] = 10;
-		Reinit_Texture(this->_Texture_Reuse_Slot[12], TanxlOD::TexDirt_01);
-
+		Reload_MotionTexture();
 		AdjustPlayerLayer->Draw_Layer();
 
 		PlayerHealthLayer->Set_UniformValue(6, Character->Health()->Check_Health() + 2);
+		PlayerHealthLayer->Reload_Texture();
 		PlayerHealthLayer->Draw_Layer((6 + Health_Slot_Length) * 6);
 
-		if(this->_Is_Scene_Stop)
+		if (this->_Is_Scene_Stop)
+		{
+			GameTalkLayer->Reload_Texture();
 			GameTalkLayer->Draw_Layer();
+		}
 	}
 
 	if (this->_Game_Status == GAME_START_MENU)
@@ -676,6 +642,7 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 		glBindVertexArray(0);
 		glBindVertexArray(_vao[1]);
 
+		StartMenuLayer->Reload_Texture();
 		StartMenuLayer->Draw_Layer();
 	}
 
@@ -827,8 +794,8 @@ void OpenGL_Draw::Render_Once(GameStateBase* State)
 		GameEventLayer->Set_UniformValue(4, State->Get_State_Loc()._Coord_X);//State_MoveX
 		GameEventLayer->Set_UniformValue(5, State->Get_State_Loc()._Coord_Y);//State_MoveY
 
-		PlayerHealthLayer->Set_UniformValue(15, this->_Texture_Reuse_Slot[10]);//EquipmentA
-		PlayerHealthLayer->Set_UniformValue(16, this->_Texture_Reuse_Slot[11]);//EquipmentB
+		//PlayerHealthLayer->Set_UniformValue(15, this->_Texture_Reuse_Slot[10]);//EquipmentA
+		//PlayerHealthLayer->Set_UniformValue(16, this->_Texture_Reuse_Slot[11]);//EquipmentB
 
 		glfwPollEvents();
 
@@ -924,8 +891,9 @@ void Motion_Cycle::Start_Motion(double Delta_Time)
 			if (this->_Current_Motion_Id > (this->_Motion_Count - 1))
 				this->_Current_Motion_Id = 0;
 		}
-		this->_DrawEngine->Reinit_Texture(this->_Motion_Id, this->_MotionS.at(this->_Current_Motion_Id)->_Image);
+		//this->_DrawEngine->Reinit_Texture(this->_Motion_Id, this->_MotionS.at(this->_Current_Motion_Id)->_Image);
 	}
+	this->_DrawEngine->Reinit_Texture(this->_Motion_Id, this->_MotionS.at(this->_Current_Motion_Id)->_Image);
 	//std::cout << "this->_Motion_Count :" << this->_Current_Motion_Id << " - " << DeltaTime << std::endl;
 }
 
@@ -942,7 +910,7 @@ void Motion_Cycle::Idle_Image()//无操作画面
 	}
 	this->_SLastMotion_Id = this->_Internal_Id;
 
-	if (!this->_Idle_Status)
+	//if (!this->_Idle_Status)
 	{
 		this->_Idle_Status = true;
 		this->_DrawEngine->Reinit_Texture(this->_Motion_Id, this->_Idle_Image);

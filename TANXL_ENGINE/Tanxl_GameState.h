@@ -19,6 +19,8 @@
 // 记录半个地图单元长度的成员设为局部变量
 // 设置新地图单元状态为不可通过
 // 移除获取地图数据编译是否成功的接口
+// 调整扩展地图枚举
+// 增加扩展地图的指针成员
 
 #pragma once
 
@@ -95,17 +97,17 @@ enum ECheck_Edge
 
 enum EState_Extend
 {
-	STATE_EXTEND_SPEC      = 0,
+	STATE_EXTEND_MIDD      = 0,
+	STATE_EXTEND_LEFT      = 1,
+	STATE_EXTEND_RIGH      = 2,
+	STATE_EXTEND_ABOV      = 3,
+	STATE_EXTEND_BELO	   = 4,
+	STATE_EXTEND_LEFT_ABOV = 5,
+	STATE_EXTEND_LEFT_BELO = 6,
+	STATE_EXTEND_RIGH_ABOV = 7,
+	STATE_EXTEND_RIGH_BELO = 8,
 
-	STATE_EXTEND_MIDD      = 1,
-	STATE_EXTEND_LEFT      = 2,
-	STATE_EXTEND_RIGH      = 3,
-	STATE_EXTEND_ABOV      = 4,
-	STATE_EXTEND_BELO	   = 5,
-	STATE_EXTEND_LEFT_ABOV = 6,
-	STATE_EXTEND_LEFT_BELO = 7,
-	STATE_EXTEND_RIGH_ABOV = 8,
-	STATE_EXTEND_RIGH_BELO = 9
+	STATE_EXTEND_SPEC      = 9
 };
 
 enum EState_Current
@@ -251,6 +253,8 @@ private:
 		SExtend_State _RIGH_ABOV{ SExtend_State() };
 		SExtend_State _RIGH_BELO{ SExtend_State() };
 	}_GameState_Extend;
+
+	SExtend_State* _Extend_State[9];
 
 	//地图初始化默认构造函数 采用单例模式进行第一次初始化
 	GameStateBase(int Width = 0, int Height = 0);

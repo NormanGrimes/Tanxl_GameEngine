@@ -110,14 +110,14 @@ void RandomBase::Reset_Default()
     RandomEvent.Clear_Event();
     RandomId.Clear_Event();
 
-    Set_RandomState(RANDOM_EVENT, 0, 9);
-    Set_RandomState(RANDOM_EVENT, 1, 1);
-    Set_RandomState(RANDOM_EVENT, 2, 3);
-    Set_RandomState(RANDOM_EVENT, 3, 3);
-    Set_RandomState(RANDOM_EVENT, 4, 3);
-    Set_RandomState(RANDOM_EVENT, 5, 0);
-    Set_RandomState(RANDOM_EVENT, 6, 1);
-    Set_RandomState(RANDOM_EVENT, 7, 1);
+    Set_RandomState(RANDOM_EVENT, 0, 9); // No Event
+    Set_RandomState(RANDOM_EVENT, 1, 1); // TanxlOD::TexOcean_01
+    Set_RandomState(RANDOM_EVENT, 2, 3); // TanxlOD::TexDirt_01
+    Set_RandomState(RANDOM_EVENT, 3, 3); // TanxlOD::TexCoin_01_64x64
+    Set_RandomState(RANDOM_EVENT, 4, 3); // TanxlOD::TexMedic_01_64x64
+    Set_RandomState(RANDOM_EVENT, 5, 0); // TanxlOD::TexSecretCore_01_64x64
+    Set_RandomState(RANDOM_EVENT, 6, 1); // TanxlOD::TexLockedDoor_Red
+    Set_RandomState(RANDOM_EVENT, 7, 1); // TanxlOD::TexLockedDoor_Blue
 
     Set_RandomState(RANDOM_ID, 0, 1);
     Set_RandomState(RANDOM_ID, 1, 1);

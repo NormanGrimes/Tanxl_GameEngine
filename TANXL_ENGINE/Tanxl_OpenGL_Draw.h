@@ -14,6 +14,10 @@
 // 修改预定义的动作纹理及其初始化方式
 // 绘制层类设置复用纹理接口减少一个参数
 // 在地图绘制层上测试复用纹理功能
+// 增加一个复用纹理设置接口的重载版本
+// 绘制层类使用最新的纹理复用技术
+// 动作类适配纹理复用功能的改动
+// 增加重新载入动作纹理的接口
 
 #pragma once
 
@@ -55,32 +59,32 @@ namespace TanxlOD
 		int TexSize;
 	};
 
-	static const char* TexDirt_01{ "Texture/TANXL_DIRT_01.png" };
-	static const char* TexGrass_01{ "Texture/TANXL_GRASS_01.png" };
-	static const char* TexGrass_02{ "Texture/TANXL_GRASS_02.png" };
-	static const char* TexGrass_Snowy_01{ "Texture/TANXL_GRASS_SNOWY_01.png" };
-	static const char* TexGrass_Snowy_02{ "Texture/TANXL_GRASS_SNOWY_02.png" };
-	static const char* TexOcean_01{ "Texture/TANXL_OCEAN_01.png" };
-	static const char* TexCoin_01_64x64{ "Texture/TANXL_COIN_01_64X64.png" };
-	static const char* TexLockedDoor_Red{ "Texture/TANXL_LOCKED_DOOR_RED.png" };
-	static const char* TexLockedDoor_Blue{ "Texture/TANXL_LOCKED_DOOR_BLUE.png" };
-	static const char* TexSecretCore_01_64x64{ "Texture/TANXL_SECRET_CORE_01_64X64.png" };
-	static const char* TexHealth_01_32x32{ "Texture/TANXL_HEALTH_01_64X64.png" };
-	static const char* TexObject_Slot_01{ "Texture/TANXL_OBJECT_SLOT_01_64X64.png" };
-	static const char* TexObject_Slot_02{ "Texture/TANXL_OBJECT_SLOT_02_64X64.png" };
-	static const char* TexObject_Slot_03{ "Texture/TANXL_OBJECT_SLOT_03_64X64.png" };
-	static const char* TexObject_Slot_04{ "Texture/TANXL_OBJECT_SLOT_04_64X64.png" };
-	static const char* TexPrincess_01_9x11{ "Texture/YANG_PRINCESS_01_9X11.png" };
-	static const char* TexPrincess_01{ "Texture/TANXL_PRINCESS_01.png" };
-	static const char* TexPrincess_02{ "Texture/TANXL_PRINCESS_02.png" };
-	static const char* TexPrincess_03{ "Texture/TANXL_PRINCESS_03.png" };
-	static const char* TexPrincess_04{ "Texture/TANXL_PRINCESS_04.png" };
-	static const char* TexMedic_01_64x64{ "Texture/TANXL_MEDIC_01_64X64.png" };
-	static const char* TexStartMenuLogo_01{ "Texture/TANXL_MENU_LOGO_01.png" };
-	static const char* TexTextBackGround_01{ "Texture/TANXL_TEXT_BACKGROUND_01.png" };
-	static const char* TexTextBackGround_02{ "Texture/TANXL_TEXT_BACKGROUND_02.png" };
-	static const char* TexTextBackGround_03{ "Texture/TANXL_TEXT_BACKGROUND_03.png" };
-	static const char* TexTextBackGround_04{ "Texture/TANXL_TEXT_BACKGROUND_04.png" };
+	static const char* TexDirt_01				{ "Texture/TANXL_DIRT_01.png"				};
+	static const char* TexGrass_01				{ "Texture/TANXL_GRASS_01.png"				};
+	static const char* TexGrass_02				{ "Texture/TANXL_GRASS_02.png"				};
+	static const char* TexGrass_Snowy_01		{ "Texture/TANXL_GRASS_SNOWY_01.png"		};
+	static const char* TexGrass_Snowy_02		{ "Texture/TANXL_GRASS_SNOWY_02.png"		};
+	static const char* TexOcean_01				{ "Texture/TANXL_OCEAN_01.png"				};
+	static const char* TexCoin_01_64x64			{ "Texture/TANXL_COIN_01_64X64.png"			};
+	static const char* TexLockedDoor_Red		{ "Texture/TANXL_LOCKED_DOOR_RED.png"		};
+	static const char* TexLockedDoor_Blue		{ "Texture/TANXL_LOCKED_DOOR_BLUE.png"		};
+	static const char* TexSecretCore_01_64x64	{ "Texture/TANXL_SECRET_CORE_01_64X64.png"	};
+	static const char* TexHealth_01_32x32		{ "Texture/TANXL_HEALTH_01_64X64.png"		};
+	static const char* TexObject_Slot_01		{ "Texture/TANXL_OBJECT_SLOT_01_64X64.png"	};
+	static const char* TexObject_Slot_02		{ "Texture/TANXL_OBJECT_SLOT_02_64X64.png"	};
+	static const char* TexObject_Slot_03		{ "Texture/TANXL_OBJECT_SLOT_03_64X64.png"	};
+	static const char* TexObject_Slot_04		{ "Texture/TANXL_OBJECT_SLOT_04_64X64.png"	};
+	static const char* TexPrincess_01_9x11		{ "Texture/YANG_PRINCESS_01_9X11.png"		};
+	static const char* TexPrincess_01			{ "Texture/TANXL_PRINCESS_01.png"			};
+	static const char* TexPrincess_02			{ "Texture/TANXL_PRINCESS_02.png"			};
+	static const char* TexPrincess_03			{ "Texture/TANXL_PRINCESS_03.png"			};
+	static const char* TexPrincess_04			{ "Texture/TANXL_PRINCESS_04.png"			};
+	static const char* TexMedic_01_64x64		{ "Texture/TANXL_MEDIC_01_64X64.png"		};
+	static const char* TexStartMenuLogo_01		{ "Texture/TANXL_MENU_LOGO_01.png"			};
+	static const char* TexTextBackGround_01		{ "Texture/TANXL_TEXT_BACKGROUND_01.png"	};
+	static const char* TexTextBackGround_02		{ "Texture/TANXL_TEXT_BACKGROUND_02.png"	};
+	static const char* TexTextBackGround_03		{ "Texture/TANXL_TEXT_BACKGROUND_03.png"	};
+	static const char* TexTextBackGround_04		{ "Texture/TANXL_TEXT_BACKGROUND_04.png"	};
 
 	static const char* TexEquipment[]
 	{
@@ -527,6 +531,8 @@ public:
 
 	void Set_ReuseTexture(int Shader_Location, const char* Texture);
 
+	void Set_ReuseTexture(const char* Texture);
+
 	void Draw_Layer(int Coord_Counts);
 
 	void Draw_Layer();
@@ -607,6 +613,7 @@ public:
 	void Set_Scene_Stop(bool Enable);
 	//编号不变 替换为新纹理
 	void Reinit_Texture(int CurrentId, const char* Texture);
+	void Reload_MotionTexture();
 	//删除OpenGL窗口
 	void Destroy_Window();
 	void Enable_State_Adjust(bool Enable);
@@ -698,6 +705,12 @@ inline void Layer::Set_ReuseTexture(int Shader_Location, const char* Texture)//I
 	_ReuseInfor.push_back(new ReuseTextureInfor(Shader_Location, Reinit_Textrue_Target++, Texture));
 }
 
+inline void Layer::Set_ReuseTexture(const char* Texture)
+{
+	static int Reinit_Textrue_Target{ 5 };
+	_ReuseInfor.push_back(new ReuseTextureInfor(-1, Reinit_Textrue_Target++, Texture));
+}
+
 inline void Layer::Draw_Layer(int Coord_Counts)
 {
 	glUseProgram(_Shader_Program);
@@ -736,7 +749,8 @@ inline void Layer::Reload_Texture()
 	for (int i{ 0 }; i < _ReuseInfor.size(); ++i)
 	{
 		_DrawEngine->Reinit_Texture(_ReuseInfor.at(i)->_ReuseTextureId, _ReuseInfor.at(i)->_ReuseTexture);
-		glProgramUniform1i(this->_Shader_Program, _ReuseInfor.at(i)->_ShaderLocation, _ReuseInfor.at(i)->_ReuseTextureId);
+		if (_ReuseInfor.at(i)->_ShaderLocation != -1)
+			glProgramUniform1i(this->_Shader_Program, _ReuseInfor.at(i)->_ShaderLocation, _ReuseInfor.at(i)->_ReuseTextureId);
 	}
 }
 

@@ -1254,6 +1254,16 @@ GameStateBase::GameStateBase(int Width, int Height) :
 	this->_GameState_Extend._LEFT_BELO._Data = new std::vector<StateUnit*>;
 	this->_GameState_Extend._RIGH_ABOV._Data = new std::vector<StateUnit*>;
 	this->_GameState_Extend._RIGH_BELO._Data = new std::vector<StateUnit*>;
+
+	this->_Extend_State[0] = &this->_GameState_Extend._MIDD;
+	this->_Extend_State[1] = &this->_GameState_Extend._LEFT;
+	this->_Extend_State[2] = &this->_GameState_Extend._RIGH;
+	this->_Extend_State[3] = &this->_GameState_Extend._ABOV;
+	this->_Extend_State[4] = &this->_GameState_Extend._BELO;
+	this->_Extend_State[5] = &this->_GameState_Extend._LEFT_ABOV;
+	this->_Extend_State[6] = &this->_GameState_Extend._LEFT_BELO;
+	this->_Extend_State[7] = &this->_GameState_Extend._RIGH_ABOV;
+	this->_Extend_State[8] = &this->_GameState_Extend._RIGH_BELO;
 }
 
 GameStateBase::~GameStateBase()
