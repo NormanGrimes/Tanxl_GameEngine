@@ -6,6 +6,93 @@ ISteamUserStats* Steam_Service::_SteamUserStats = nullptr;
 ISteamInventory* Steam_Service::_Steam_Invetory = nullptr;
 int Steam_Service::_Steam_API_InitStatus = 0;
 
+void Tanxl_Inventory::OnSteamInventoryResult(SteamInventoryResultReady_t* callback)
+{
+	// Ignore results that belong to some other SteamID - this normally won't happen, unless you start
+	// calling SerializeResult/DeserializeResult, but it is better to be safe. Also ignore anything that
+	// we just processed in OnSteamInventoryFullUpdate to avoid duplicate work.
+	if (callback->m_result == k_EResultOK && _LastFullUpdate != callback->m_handle/* &&
+		SteamInventory()->CheckResultSteamID(callback->m_handle, SpaceWarClient()->GetLocalSteamID())*/)
+	{
+		bool bGotResult = false;
+		std::vector<SteamItemDetails_t> vecDetails;
+		uint32 count = 0;
+		if (SteamInventory()->GetResultItems(callback->m_handle, NULL, &count))
+		{
+			vecDetails.resize(count);
+			bGotResult = SteamInventory()->GetResultItems(callback->m_handle, vecDetails.data(), &count);
+		}
+
+		if (bGotResult)
+		{
+			// For everything already in the inventory, check for update or removal
+			std::list<TanxlItem*>::iterator iter;
+			for (iter = _listPlayerItems.begin(); iter != _listPlayerItems.end(); /*incr at end of loop*/)
+			{
+				bool bDestroy = false;
+				for (size_t i = 0; i < vecDetails.size(); i++)
+				{
+					if ((*iter)->GetItemId() == vecDetails[i].m_itemId)
+					{
+						// If flagged for removal by a partial update, remove it
+						if (vecDetails[i].m_unFlags & k_ESteamItemRemoved)
+						{
+							bDestroy = true;
+						}
+						else
+						{
+							(*iter)->GetDetails() = vecDetails[i];
+						}
+
+						// Remove elements from the result vector as we process updates (fast swap-and-pop removal)
+						if (i < vecDetails.size() - 1)
+							vecDetails[i] = vecDetails.back();
+						vecDetails.pop_back();
+
+						break;
+					}
+				}
+
+				if (bDestroy)
+				{
+					// Delete list element at current iterator and advance.
+					delete* iter;
+					iter = _listPlayerItems.erase(iter);
+				}
+				else
+				{
+					// Increment iterator without deleting.
+					++iter;
+				}
+			}
+
+			// Anything remaining in the result vector is a new item, unless flagged for removal by an operation result.
+			for (size_t i = 0; i < vecDetails.size(); ++i)
+			{
+				if (!(vecDetails[i].m_unFlags & k_ESteamItemRemoved))
+				{
+					TanxlItem* item{ new TanxlItem() };
+					item->SetDetails(vecDetails[i]);
+					_listPlayerItems.push_back(item);
+				}
+			}
+		}
+	}
+
+	// Clear out any pending handles.
+	if (callback->m_handle == _PlaytimeRequestResult)
+		_PlaytimeRequestResult = -1;
+	//if (callback->m_handle == m_hExchangeRequestResult)
+	//	m_hExchangeRequestResult = -1;
+	//if (callback->m_handle == m_hPromoRequestResult)
+	//	m_hPromoRequestResult = -1;
+	if (callback->m_handle == _LastFullUpdate)
+		_LastFullUpdate = -1;
+
+	// We're not hanging on the the result after processing it.
+	SteamInventory()->DestroyResult(callback->m_handle);
+}
+
 void Tanxl_Inventory::OnSteamInventoryFullUpdate(SteamInventoryFullUpdate_t* callback)
 {
 	bool bGotResult{ false };
@@ -62,6 +149,7 @@ void Tanxl_Inventory::OnSteamInventoryFullUpdate(SteamInventoryFullUpdate_t* cal
 			_listPlayerItems.push_back(item);
 		}
 	}
+	this->_LastFullUpdate = callback->m_handle;
 }
 
 ISteamUser* Steam_Service::GetSteamUser()
@@ -348,7 +436,8 @@ void Tanxl_Inventory::RefreshFromServer()
 {
 	if (!_SteamInventoryInit_Status)
 		return;
-	_Steam_Invetory->GetAllItems(NULL);
+	this->_Steam_Invetory->GetAllItems(NULL);
+	std::cout << "Item Size :" << this->GetInventoryItemSize() << std::endl;;
 }
 
 void Tanxl_Inventory::CheckForItemDrops()
@@ -384,8 +473,16 @@ bool Tanxl_Inventory::AddPromoItem(ETanxl_Inventory_ItemDefId Item)
 	return _Steam_Invetory->AddPromoItem(NULL, Item);
 }
 
-Tanxl_Inventory::Tanxl_Inventory() :_PlaytimeRequestResult(k_SteamInventoryResultInvalid), _SteamInventoryInit_Status(false),
-_SteamInventoryFullUpdate(this, &Tanxl_Inventory::OnSteamInventoryFullUpdate), _Steam_Invetory(nullptr), Tanxl_ClassBase("0.1")
+size_t Tanxl_Inventory::GetInventoryItemSize()
+{
+	return this->_listPlayerItems.size();
+}
+
+Tanxl_Inventory::Tanxl_Inventory() :_PlaytimeRequestResult(k_SteamInventoryResultInvalid),
+_LastFullUpdate(k_SteamInventoryResultInvalid), _SteamInventoryInit_Status(false),
+_SteamInventoryResult(this, &Tanxl_Inventory::OnSteamInventoryResult),
+_SteamInventoryFullUpdate(this, &Tanxl_Inventory::OnSteamInventoryFullUpdate),
+_Steam_Invetory(nullptr), Tanxl_ClassBase("0.2")
 {
 	Steam_Service::Reinit_Steam();
 	_Steam_Invetory = Steam_Service::GetSteamInvetory();
@@ -398,8 +495,11 @@ _SteamInventoryFullUpdate(this, &Tanxl_Inventory::OnSteamInventoryFullUpdate), _
 
 Tanxl_Inventory::~Tanxl_Inventory() {};
 
-Tanxl_Inventory::Tanxl_Inventory(const Tanxl_Inventory&) :_PlaytimeRequestResult(k_SteamInventoryResultInvalid), _SteamInventoryInit_Status(false),
-_SteamInventoryFullUpdate(this, &Tanxl_Inventory::OnSteamInventoryFullUpdate), _Steam_Invetory(nullptr), Tanxl_ClassBase("0.1") {}
+Tanxl_Inventory::Tanxl_Inventory(const Tanxl_Inventory&) :_PlaytimeRequestResult(k_SteamInventoryResultInvalid),
+_LastFullUpdate(k_SteamInventoryResultInvalid), _SteamInventoryInit_Status(false),
+_SteamInventoryResult(this, &Tanxl_Inventory::OnSteamInventoryResult),
+_SteamInventoryFullUpdate(this, &Tanxl_Inventory::OnSteamInventoryFullUpdate),
+_Steam_Invetory(nullptr), Tanxl_ClassBase("0.2") {}
 
 Tanxl_Inventory& Tanxl_Inventory::operator=(const Tanxl_Inventory&) { return *this; }
 

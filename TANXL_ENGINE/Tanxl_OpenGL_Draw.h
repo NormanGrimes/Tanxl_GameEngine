@@ -18,6 +18,9 @@
 // 绘制层类使用最新的纹理复用技术
 // 动作类适配纹理复用功能的改动
 // 增加重新载入动作纹理的接口
+// 绘制层类的定义移入源文件
+// 绘制层类增加层编号设定
+// 增加纹理复用内存管理功能
 
 #pragma once
 
@@ -34,6 +37,7 @@
 #endif
 
 #include <math.h>
+#include <queue>
 
 #include "Tanxl_OpenGL_Render.h"
 #include "Tanxl_DataBase.h"
@@ -520,6 +524,12 @@ struct ReuseTextureInfor
 	const char* _ReuseTexture;
 };
 
+struct SLayerId_AndTexture
+{
+	int _Layer_Id;
+	int _Texture_Count;
+};
+
 class Layer
 {
 public:
@@ -547,12 +557,16 @@ public:
 
 	void Reload_Texture();
 
+	int Get_Layer_Id() const;
+
 private:
+	static int _Layer_Count;
 	OpenGL_Draw* _DrawEngine;
 
 	std::vector<ReuseTextureInfor*> _ReuseInfor;
 	GLuint _Shader_Program;
 	int _Coord_Counts;
+	int _Layer_Id;
 };
 
 class GameScene
@@ -619,6 +633,7 @@ public:
 	void Enable_State_Adjust(bool Enable);
 	//用于第一次或重新加载整个地图场景
 	void Update_VertData(glm::ivec2* StateInfor);
+	bool Check_Texture(SLayerId_AndTexture LayerTex);
 	int Get_Adjust_Status() const;
 	//获取预载的数值
 	int Get_PreLoad() const;
@@ -646,7 +661,6 @@ private:
 	GLuint _vbo[32];
 	GLuint _Font_vbo[5];
 
-	int _Texture_Reuse_Slot[25]{};
 	//当前游戏状态
 	int _Current_Status{ 0 };
 	//记载额外加载的地图环数量
@@ -657,6 +671,10 @@ private:
 	int _Max_Middle_Frame{ 0 };
 	//记录地图数据信息的长度
 	int _StateInfor_Size{ 0 };
+	//设置可复用纹理的数量
+	int _TextureSize{ 25 };
+	//当前已使用的复用纹理的数量
+	int _Current_TexSize{ 0 };
 	//记录地图场景的高度与宽度基本矩形行数
 	Tanxl_Coord<int> _Scene_Int{ 0, 0 };
 	//窗口的宽/高度
@@ -672,6 +690,9 @@ private:
 	double _Delta_Time{ 0 };
 	//新版动作测试
 	std::vector<Motion_Cycle*> _MotionS;
+	//纹理内存管理
+	std::vector<int> _Layer_Loaded;
+	std::queue<SLayerId_AndTexture> _Layer_Memory_Manager;
 	//页面测试
 	Layer* MiddleLayer;
 	Layer* GameTalkLayer;
@@ -684,75 +705,6 @@ private:
 	GLFWwindow* _Main_Window;
 	glm::ivec2* _StateInfor;
 };
-
-inline Layer::Layer(OpenGL_Draw* DrawEngine) :_DrawEngine(DrawEngine), _Shader_Program(0), _Coord_Counts(0), _ReuseInfor() {}
-
-inline Layer::Layer(OpenGL_Draw* DrawEngine, const char* VertShader_Program, const char* FragShader_Program, int Coord_Counts) :
-	_DrawEngine(DrawEngine), _Coord_Counts(Coord_Counts), _ReuseInfor()
-{
-	_Shader_Program = OpenGL_Render::createShaderProgram(VertShader_Program, FragShader_Program);
-}
-
-inline void Layer::Init_Shader(const char* VertShader_Program, const char* FragShader_Program, int Coord_Counts)
-{
-	_Coord_Counts = Coord_Counts;
-	_Shader_Program = OpenGL_Render::createShaderProgram(VertShader_Program, FragShader_Program);
-}
-
-inline void Layer::Set_ReuseTexture(int Shader_Location, const char* Texture)//Init only once
-{
-	static int Reinit_Textrue_Target{ 5 };
-	_ReuseInfor.push_back(new ReuseTextureInfor(Shader_Location, Reinit_Textrue_Target++, Texture));
-}
-
-inline void Layer::Set_ReuseTexture(const char* Texture)
-{
-	static int Reinit_Textrue_Target{ 5 };
-	_ReuseInfor.push_back(new ReuseTextureInfor(-1, Reinit_Textrue_Target++, Texture));
-}
-
-inline void Layer::Draw_Layer(int Coord_Counts)
-{
-	glUseProgram(_Shader_Program);
-	glDrawArrays(GL_TRIANGLES, 0, Coord_Counts);
-}
-
-inline void Layer::Draw_Layer()
-{
-	glUseProgram(_Shader_Program);
-	glDrawArrays(GL_TRIANGLES, 0, _Coord_Counts);
-}
-
-inline void Layer::Set_UniformValue(int UniformId, int Value)
-{
-	glProgramUniform1i(this->_Shader_Program, UniformId, Value);
-}
-
-inline void Layer::Set_UniformValue(int UniformId, float Value)
-{
-	glProgramUniform1f(this->_Shader_Program, UniformId, Value);
-}
-
-inline void Layer::Set_UniformValue(const char* UniformName, glm::ivec2& StateData)
-{
-	GLint StatePos{ glGetUniformLocation(this->_Shader_Program, UniformName) };
-	glProgramUniform2iv(this->_Shader_Program, StatePos, 1, glm::value_ptr(StateData));
-}
-
-inline void Layer::Set_UniformValue(int UniformId, glm::mat4 Value)
-{
-	glUniformMatrix4fv(UniformId, 1, GL_FALSE, glm::value_ptr(Value));
-}
-
-inline void Layer::Reload_Texture()
-{
-	for (int i{ 0 }; i < _ReuseInfor.size(); ++i)
-	{
-		_DrawEngine->Reinit_Texture(_ReuseInfor.at(i)->_ReuseTextureId, _ReuseInfor.at(i)->_ReuseTexture);
-		if (_ReuseInfor.at(i)->_ShaderLocation != -1)
-			glProgramUniform1i(this->_Shader_Program, _ReuseInfor.at(i)->_ShaderLocation, _ReuseInfor.at(i)->_ReuseTextureId);
-	}
-}
 
 struct Motion_Struct
 {

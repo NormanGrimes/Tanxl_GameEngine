@@ -21,6 +21,9 @@
 // 移除获取地图数据编译是否成功的接口
 // 调整扩展地图枚举
 // 增加扩展地图的指针成员
+// 优化地图类的内存大小
+// 部分接口重写优化代码量
+// 复制地图接口优化参数类型并设为私有
 
 #pragma once
 
@@ -206,13 +209,12 @@ public:
 	void Set_Enable_Adjust(bool Enable_Adjust, bool Enable_While_Move);
 	void Set_Compile_Policy(std::string State_Name, int Set_To_Status);
 	void Set_Data_Size(int Size);
-	void Reload_Display_State(EState_Extend Extend_Dire);
+	void Reload_Display_State(EState_Extend Extend_Direction);
 	void Reload_State_Data(int PreLoads, glm::ivec2* StateInfor);
 	void Update_Move(float MoveX, float MoveY, GameObject& Character, ECheck_Edge Check = CHECK_EDGE_CURR);
 	void StateMove_Edge_Set(GameObject& Character, short Edge = 0, double Scale = 1, float Speed_Ratio = 1.0f) const;
 	void Set_Trigger_Mode(bool Mode);
 	void Generate_StateBlock(int State_Id);
-	void Replace_State(int Cover_Id, SExtend_State& State_Target, SExtend_State& State_Id);
 	void State_Check_Event(GameObject& Character);
 	void HitEdge_Check(GameObject& Character);
 	//↓Move_Adjust : 根据移动位置将背景地图向某一方向微调一个或多个地图单元
@@ -236,32 +238,18 @@ private:
 	//↓Build_Connect : 一对多构建连接 State_Id为EXAC编号
 	void Build_Connect(int State_Id);
 	void Single_Connect(std::vector<Data_Unit*>* Build_Target, EState_Current CurrentState, int State_Id, int OffSet = 0);
+	void Copy_State(int Cover_Id, EState_Extend State_Target, EState_Extend State_Id);
 	//↓Is_State_Exist : 检测某个区块的地图数据是否存在
 	bool Is_State_Exist(EState_Extend State_Id = STATE_EXTEND_MIDD);
 	
-	struct State_Extend
-	{
-		SExtend_State _MIDD{ SExtend_State() };
-
-		SExtend_State _LEFT{ SExtend_State() };
-		SExtend_State _RIGH{ SExtend_State() };
-		SExtend_State _ABOV{ SExtend_State() };
-		SExtend_State _BELO{ SExtend_State() };
-
-		SExtend_State _LEFT_ABOV{ SExtend_State() };
-		SExtend_State _LEFT_BELO{ SExtend_State() };
-		SExtend_State _RIGH_ABOV{ SExtend_State() };
-		SExtend_State _RIGH_BELO{ SExtend_State() };
-	}_GameState_Extend;
-
-	SExtend_State* _Extend_State[9];
+	SExtend_State* _Extend_State;
 
 	//地图初始化默认构造函数 采用单例模式进行第一次初始化
 	GameStateBase(int Width = 0, int Height = 0);
 	~GameStateBase();
 	GameStateBase(const GameStateBase&);
 	GameStateBase& operator=(const GameStateBase&);
-	TANXL_DataBase _Data_Base{};
+	TANXL_DataBase* _Data_Base;
 	// _Single_Block_Length 单个地图区块横/纵向包含的单元个数
 	Tanxl_Coord<unsigned> _Single_Block_Length;
 	//_Each_Height 记录地图场景基本矩形的高度值

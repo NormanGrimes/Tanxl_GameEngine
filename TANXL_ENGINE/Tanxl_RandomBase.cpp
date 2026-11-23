@@ -51,7 +51,8 @@ std::string RandomBase::Generate_State(unsigned Width, unsigned Height, bool Ran
 std::string RandomBase::GenerateAutoSeed()
 {
     std::string Data{};
-    _RandomEngine.seed(static_cast<unsigned>(time(0)));
+    static unsigned Seed{ 0 };
+    _RandomEngine.seed(static_cast<unsigned>(time(0) + Seed++));
     std::uniform_int_distribution<int> UID(0, 61);
     for (int i{ 0 }; i < 15; ++i)
     {

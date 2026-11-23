@@ -1,53 +1,7 @@
-//_VERSION_0_1_ UPDATE LOG
-// LAST_UPDATE 2023-07-07 11:06
-// 新增STEAM服务模块，初始提供库存查询服务
-// 库存类改为单例模式
-// 库存类增加版本信息
-// 库存类增加初始化状态并根据状态执行功能
-// 增加库存物品类
-// 增加成就枚举
-// 增加成就类与成就解锁功能
-// 增加请求用户数据接口
-// 修正初始化流程
-// 增加生成测试物品接口
-// 增加宏控制程序启动条件
-// 增加检测成就状态的接口
-// 增加消耗物品接口
-// 增加成员存储库存指针
-// 增加获取所有库存的功能
-// 定义转移到源文件中
-// 库存组件改为继承自引擎基础类
-// 增加对玩家当前语言的获取
-// 增加基础类用于初始化SteamAPI
-// 多个成员函数设为常量
-// 获取用户语言接口增加中文与日语的获取
-// 新增一个测试成就
-// 基础类转为静态类
-// 构造函数的初始化流程转移到初始化接口
-// 增加应用程序信息获取接口
-// 修复库存功能未启用的问题
-// 代码整理
-// 基础类初始化时不载入库存类的物品
-// 移除成就类的私有指针
-// 成就检查接口内部调用更短的函数
-// 成就类设置为观察者模式
-// 增加地图触发类型的成就观察者
-// 增加成就观察者的删除队列和删除接口
-// 增加数值比较触发类型的成就观察者
-// 成就类独立增加对数值比较类型成就的支持
-// 成就类初始化时根据成就状态添加成就观察者
-// 增加一个成就被观察者
-// 增加成就通知接口
-// 修复移除成就队列添加错误的问题
-// 增加计数触发类型的成就的分类枚举
-// 增加一个结构体作为观察者参数
-// 成就通知接口拆分为两个接口
-// 添加成就移除队列接口增加一个重载版本
-// 计数类型成就增加类型检查
-// 用户语言获取接口移入静态服务类
-// 物品枚举加入一号收藏品的定义
-// 修复成就解锁后不会被移出队列的问题
-// 增加锁定成就接口
+//_VERSION_0_2_ UPDATE LOG
+// LAST_UPDATE 2024-07-15 18:03
+// 库存类增加库存物品数量获取接口
+// 增加一个库存服务的回调函数
 
 #pragma once
 
@@ -249,6 +203,8 @@ public:
 
 	bool AddPromoItem(ETanxl_Inventory_ItemDefId Item);
 
+	size_t GetInventoryItemSize();
+
 private:
 
 	Tanxl_Inventory();
@@ -257,6 +213,7 @@ private:
 	Tanxl_Inventory(const Tanxl_Inventory&);
 	Tanxl_Inventory& operator=(const Tanxl_Inventory&);
 
+	STEAM_CALLBACK(Tanxl_Inventory, OnSteamInventoryResult, SteamInventoryResultReady_t, _SteamInventoryResult);
 	STEAM_CALLBACK(Tanxl_Inventory, OnSteamInventoryFullUpdate, SteamInventoryFullUpdate_t, _SteamInventoryFullUpdate);
 
 	ISteamInventory* _Steam_Invetory;
@@ -264,6 +221,7 @@ private:
 	std::list<TanxlItem*> _listPlayerItems;
 
 	SteamInventoryResult_t _PlaytimeRequestResult;
+	SteamInventoryResult_t _LastFullUpdate;
 	bool _SteamInventoryInit_Status;
 };
 

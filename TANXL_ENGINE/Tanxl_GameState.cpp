@@ -133,9 +133,9 @@ void GameStateBase::Single_Connect(std::vector<Data_Unit*>* Build_Target, EState
 	try {
 		std::vector<Data_Unit*>* Connect_Target;
 		if (OffSet == 0)
-			Connect_Target = &this->_Data_Base.Id_Link_Locate(1, State_Id)->_Data->_Data_Units;
+			Connect_Target = &this->_Data_Base->Id_Link_Locate(1, State_Id)->_Data->_Data_Units;
 		else
-			Connect_Target = &this->_Data_Base.Get_Last_Located(1, State_Id, OffSet)->_Data->_Data_Units;
+			Connect_Target = &this->_Data_Base->Get_Last_Located(1, State_Id, OffSet)->_Data->_Data_Units;
 		//this->_Data_Base.Print_Data();
 #if _TANXL_GAMESTATE_CONNECT_DEBUG_OUTPUT_
 		std::cout << "Connect Targrt :" << Connect_Target->at(0)->_Data << " Size :" << Connect_Target->size()
@@ -198,78 +198,26 @@ void GameStateBase::Single_Connect(std::vector<Data_Unit*>* Build_Target, EState
 std::string GameStateBase::Get_State_Id(int Location)
 {
 	if (this->Get_Engine_File())
-		return this->_Data_Base.Data_Link_Locate(1, Location, 0)->_Data;
+		return this->_Data_Base->Data_Link_Locate(1, Location, 0)->_Data;
 	return "NULL";
 }
 
 TANXL_DataBase* GameStateBase::Get_Data_Source()
 {
-	return &this->_Data_Base;
+	return this->_Data_Base;
 }
 
 void GameStateBase::Clear_Display_Vector(EState_Extend Clear_Id) const
 {
 	if (Clear_Id == STATE_EXTEND_SPEC)
 	{
-		if (this->_GameState_Extend._MIDD._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._MIDD._Data);
-		if (this->_GameState_Extend._LEFT._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._LEFT._Data);
-		if (this->_GameState_Extend._RIGH._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._RIGH._Data);
-		if (this->_GameState_Extend._ABOV._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._ABOV._Data);
-		if (this->_GameState_Extend._BELO._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._BELO._Data);
-		if (this->_GameState_Extend._LEFT_ABOV._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._LEFT_ABOV._Data);
-		if (this->_GameState_Extend._LEFT_BELO._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._LEFT_BELO._Data);
-		if (this->_GameState_Extend._RIGH_ABOV._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._RIGH_ABOV._Data);
-		if (this->_GameState_Extend._RIGH_BELO._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._RIGH_BELO._Data);
+		for (int i{ 0 }; i < 9; ++i)
+			if (this->_Extend_State[i]._Data)
+				std::vector<StateUnit*>().swap(*this->_Extend_State[i]._Data);
 		return;
 	}
-	switch (Clear_Id)
-	{
-	case STATE_EXTEND_MIDD:
-		if (this->_GameState_Extend._MIDD._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._MIDD._Data);
-		return;
-	case STATE_EXTEND_LEFT:
-		if (this->_GameState_Extend._LEFT._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._LEFT._Data);
-		return;
-	case STATE_EXTEND_RIGH:
-		if (this->_GameState_Extend._RIGH._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._RIGH._Data);
-		return;
-	case STATE_EXTEND_ABOV:
-		if (this->_GameState_Extend._ABOV._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._ABOV._Data);
-		return;
-	case STATE_EXTEND_BELO:
-		if (this->_GameState_Extend._BELO._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._BELO._Data);
-		return;
-	case STATE_EXTEND_LEFT_ABOV:
-		if (this->_GameState_Extend._LEFT_ABOV._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._LEFT_ABOV._Data);
-		return;
-	case STATE_EXTEND_LEFT_BELO:
-		if (this->_GameState_Extend._LEFT_BELO._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._LEFT_BELO._Data);
-		return;
-	case STATE_EXTEND_RIGH_ABOV:
-		if (this->_GameState_Extend._RIGH_ABOV._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._RIGH_ABOV._Data);
-		return;
-	case STATE_EXTEND_RIGH_BELO:
-		if (this->_GameState_Extend._RIGH_BELO._Data)
-			std::vector<StateUnit*>().swap(*this->_GameState_Extend._RIGH_BELO._Data);
-		return;
-	}
+	if (this->_Extend_State[Clear_Id]._Data)
+		std::vector<StateUnit*>().swap(*this->_Extend_State[Clear_Id]._Data);
 }
 
 void GameStateBase::Set_Display_State(int Width, int Height)
@@ -300,7 +248,7 @@ void GameStateBase::CompileStateUnits(std::string Infor, EState_Extend Extend)
 	int State_Status{};
 
 	this->Clear_Display_Vector(Extend);
-	std::vector<StateUnit*>* Target{ this->Get_GameState(Extend) };
+	std::vector<StateUnit*>* Target{ this->_Extend_State[Extend]._Data };
 
 	if (Infor == "NULL")
 		return;
@@ -342,7 +290,7 @@ void GameStateBase::Set_State(int State_Id, std::string Cover_String, bool Start
 {
 	if (this->Get_Engine_File())
 	{
-		std::vector<Data_Unit*> DLink{ this->_Data_Base.Id_Link_Locate(1, State_Id)->_Data->_Data_Units };
+		std::vector<Data_Unit*> DLink{ this->_Data_Base->Id_Link_Locate(1, State_Id)->_Data->_Data_Units };
 		std::string Data_Name{ DLink.at(0)->_Data };
 		DLink.at(1)->_Data = Cover_String;
 
@@ -353,23 +301,23 @@ void GameStateBase::Set_State(int State_Id, std::string Cover_String, bool Start
 			if (Cover_String != "NULL")
 				DLink.at(1)->_Data = Cover_String;
 			this->CompileStateUnits(DLink.at(1)->_Data, STATE_EXTEND_MIDD);
-			this->_GameState_Extend._MIDD._Id = DLink.at(0)->_Data;
+			this->_Extend_State[STATE_EXTEND_MIDD]._Id = DLink.at(0)->_Data;
 			this->CompileStateUnits(Locate_Extend_State(DLink.at(2)->_Data), STATE_EXTEND_LEFT);
-			this->_GameState_Extend._LEFT._Id = DLink.at(2)->_Data;
+			this->_Extend_State[STATE_EXTEND_LEFT]._Id = DLink.at(2)->_Data;
 			this->CompileStateUnits(Locate_Extend_State(DLink.at(3)->_Data), STATE_EXTEND_RIGH);
-			this->_GameState_Extend._RIGH._Id = DLink.at(3)->_Data;
+			this->_Extend_State[STATE_EXTEND_RIGH]._Id = DLink.at(3)->_Data;
 			this->CompileStateUnits(Locate_Extend_State(DLink.at(4)->_Data), STATE_EXTEND_ABOV);
-			this->_GameState_Extend._ABOV._Id = DLink.at(4)->_Data;
+			this->_Extend_State[STATE_EXTEND_ABOV]._Id = DLink.at(4)->_Data;
 			this->CompileStateUnits(Locate_Extend_State(DLink.at(5)->_Data), STATE_EXTEND_BELO);
-			this->_GameState_Extend._BELO._Id = DLink.at(5)->_Data;
+			this->_Extend_State[STATE_EXTEND_BELO]._Id = DLink.at(5)->_Data;
 			this->CompileStateUnits(Locate_Extend_State(DLink.at(6)->_Data), STATE_EXTEND_LEFT_ABOV);
-			this->_GameState_Extend._LEFT_ABOV._Id = DLink.at(6)->_Data;
+			this->_Extend_State[STATE_EXTEND_LEFT_ABOV]._Id = DLink.at(6)->_Data;
 			this->CompileStateUnits(Locate_Extend_State(DLink.at(7)->_Data), STATE_EXTEND_LEFT_BELO);
-			this->_GameState_Extend._LEFT_BELO._Id = DLink.at(7)->_Data;
+			this->_Extend_State[STATE_EXTEND_LEFT_BELO]._Id = DLink.at(7)->_Data;
 			this->CompileStateUnits(Locate_Extend_State(DLink.at(8)->_Data), STATE_EXTEND_RIGH_ABOV);
-			this->_GameState_Extend._RIGH_ABOV._Id = DLink.at(8)->_Data;
+			this->_Extend_State[STATE_EXTEND_RIGH_ABOV]._Id = DLink.at(8)->_Data;
 			this->CompileStateUnits(Locate_Extend_State(DLink.at(9)->_Data), STATE_EXTEND_RIGH_BELO);
-			this->_GameState_Extend._RIGH_BELO._Id = DLink.at(9)->_Data;
+			this->_Extend_State[STATE_EXTEND_RIGH_BELO]._Id = DLink.at(9)->_Data;
 			this->Set_Data_Length(10, 10);
 		}
 	}
@@ -413,15 +361,15 @@ double GameStateBase::Get_Each_Height() const
 	return this->_Each_Height;
 }
 
-void GameStateBase::Reload_Display_State(EState_Extend Extend_Dire)
+void GameStateBase::Reload_Display_State(EState_Extend Extend_Direction)
 {
-	switch (Extend_Dire)
+	switch (Extend_Direction)
 	{
 	case STATE_EXTEND_ABOV:
 	{
-		Replace_State(this->_Extend_Mid_Id + 255, this->_GameState_Extend._LEFT_BELO, this->_GameState_Extend._LEFT);
-		Replace_State(this->_Extend_Mid_Id, this->_GameState_Extend._BELO, this->_GameState_Extend._MIDD);
-		Replace_State(this->_Extend_Mid_Id + 1, this->_GameState_Extend._RIGH_BELO, this->_GameState_Extend._RIGH);
+		Copy_State(this->_Extend_Mid_Id + 255,	STATE_EXTEND_LEFT_BELO, STATE_EXTEND_LEFT);
+		Copy_State(this->_Extend_Mid_Id,		STATE_EXTEND_BELO,		STATE_EXTEND_MIDD);
+		Copy_State(this->_Extend_Mid_Id + 1,	STATE_EXTEND_RIGH_BELO, STATE_EXTEND_RIGH);
 
 		this->_Extend_Mid_Id -= 256;
 		
@@ -429,24 +377,24 @@ void GameStateBase::Reload_Display_State(EState_Extend Extend_Dire)
 		Generate_StateBlock(this->_Extend_Mid_Id - 256);
 		Generate_StateBlock(this->_Extend_Mid_Id - 255);
 
-		this->_GameState_Extend._LEFT = this->_GameState_Extend._LEFT_ABOV;
-		this->_GameState_Extend._MIDD = this->_GameState_Extend._ABOV;
-		this->_GameState_Extend._RIGH = this->_GameState_Extend._RIGH_ABOV;
+		this->_Extend_State[STATE_EXTEND_LEFT] = this->_Extend_State[STATE_EXTEND_LEFT_ABOV];
+		this->_Extend_State[STATE_EXTEND_MIDD] = this->_Extend_State[STATE_EXTEND_ABOV];
+		this->_Extend_State[STATE_EXTEND_RIGH] = this->_Extend_State[STATE_EXTEND_RIGH_ABOV];
 
-		Id_Link* Link{ this->Locate_Link(this->_GameState_Extend._MIDD._Id) };
+		Id_Link* Link{ this->Locate_Link(this->_Extend_State[STATE_EXTEND_MIDD]._Id) };
 
 		if (Link && (Link->_Data->_Data_Units.size() == 10))
 		{
-			this->_GameState_Extend._LEFT_ABOV._Id = Link->_Data->_Data_Units.at(6)->_Data;
-			this->_GameState_Extend._LEFT_ABOV._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_LEFT_ABOV]._Id = Link->_Data->_Data_Units.at(6)->_Data;
+			this->_Extend_State[STATE_EXTEND_LEFT_ABOV]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(6)->_Data), STATE_EXTEND_LEFT_ABOV);
 
-			this->_GameState_Extend._ABOV._Id = Link->_Data->_Data_Units.at(4)->_Data;
-			this->_GameState_Extend._ABOV._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_ABOV]._Id = Link->_Data->_Data_Units.at(4)->_Data;
+			this->_Extend_State[STATE_EXTEND_ABOV]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(4)->_Data), STATE_EXTEND_ABOV);
 
-			this->_GameState_Extend._RIGH_ABOV._Id = Link->_Data->_Data_Units.at(8)->_Data;
-			this->_GameState_Extend._RIGH_ABOV._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_RIGH_ABOV]._Id = Link->_Data->_Data_Units.at(8)->_Data;
+			this->_Extend_State[STATE_EXTEND_RIGH_ABOV]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(8)->_Data), STATE_EXTEND_RIGH_ABOV);
 		}
 
@@ -454,9 +402,9 @@ void GameStateBase::Reload_Display_State(EState_Extend Extend_Dire)
 	}
 	case STATE_EXTEND_BELO:
 	{
-		Replace_State(this->_Extend_Mid_Id - 257, this->_GameState_Extend._LEFT_ABOV, this->_GameState_Extend._LEFT);
-		Replace_State(this->_Extend_Mid_Id - 256, this->_GameState_Extend._ABOV, this->_GameState_Extend._MIDD);
-		Replace_State(this->_Extend_Mid_Id - 255, this->_GameState_Extend._RIGH_ABOV, this->_GameState_Extend._RIGH);
+		Copy_State(this->_Extend_Mid_Id - 257, STATE_EXTEND_LEFT_ABOV,	STATE_EXTEND_LEFT);
+		Copy_State(this->_Extend_Mid_Id - 256, STATE_EXTEND_ABOV,		STATE_EXTEND_MIDD);
+		Copy_State(this->_Extend_Mid_Id - 255, STATE_EXTEND_RIGH_ABOV,	STATE_EXTEND_RIGH);
 		
 		this->_Extend_Mid_Id += 256;
 
@@ -464,24 +412,24 @@ void GameStateBase::Reload_Display_State(EState_Extend Extend_Dire)
 		Generate_StateBlock(this->_Extend_Mid_Id + 256);
 		Generate_StateBlock(this->_Extend_Mid_Id + 257);
 
-		this->_GameState_Extend._LEFT = this->_GameState_Extend._LEFT_BELO;
-		this->_GameState_Extend._MIDD = this->_GameState_Extend._BELO;
-		this->_GameState_Extend._RIGH = this->_GameState_Extend._RIGH_BELO;
+		this->_Extend_State[STATE_EXTEND_LEFT] = this->_Extend_State[STATE_EXTEND_LEFT_BELO];
+		this->_Extend_State[STATE_EXTEND_MIDD] = this->_Extend_State[STATE_EXTEND_BELO];
+		this->_Extend_State[STATE_EXTEND_RIGH] = this->_Extend_State[STATE_EXTEND_RIGH_BELO];
 
-		Id_Link* Link{ this->Locate_Link(this->_GameState_Extend._MIDD._Id) };
+		Id_Link* Link{ this->Locate_Link(this->_Extend_State[STATE_EXTEND_MIDD]._Id) };
 
 		if (Link && (Link->_Data->_Data_Units.size() == 10))
 		{
-			this->_GameState_Extend._LEFT_BELO._Id = Link->_Data->_Data_Units.at(7)->_Data;
-			this->_GameState_Extend._LEFT_BELO._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_LEFT_BELO]._Id = Link->_Data->_Data_Units.at(7)->_Data;
+			this->_Extend_State[STATE_EXTEND_LEFT_BELO]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(7)->_Data), STATE_EXTEND_LEFT_BELO);
 
-			this->_GameState_Extend._BELO._Id = Link->_Data->_Data_Units.at(5)->_Data;
-			this->_GameState_Extend._BELO._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_BELO]._Id = Link->_Data->_Data_Units.at(5)->_Data;
+			this->_Extend_State[STATE_EXTEND_BELO]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(5)->_Data), STATE_EXTEND_BELO);
 
-			this->_GameState_Extend._RIGH_BELO._Id = Link->_Data->_Data_Units.at(9)->_Data;
-			this->_GameState_Extend._RIGH_BELO._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_RIGH_BELO]._Id = Link->_Data->_Data_Units.at(9)->_Data;
+			this->_Extend_State[STATE_EXTEND_RIGH_BELO]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(9)->_Data), STATE_EXTEND_RIGH_BELO);
 		}
 
@@ -489,9 +437,9 @@ void GameStateBase::Reload_Display_State(EState_Extend Extend_Dire)
 	}
 	case STATE_EXTEND_LEFT:
 	{
-		Replace_State(this->_Extend_Mid_Id - 255, this->_GameState_Extend._RIGH_ABOV, this->_GameState_Extend._ABOV);
-		Replace_State(this->_Extend_Mid_Id + 1, this->_GameState_Extend._RIGH, this->_GameState_Extend._MIDD);
-		Replace_State(this->_Extend_Mid_Id + 257, this->_GameState_Extend._RIGH_BELO, this->_GameState_Extend._BELO);
+		Copy_State(this->_Extend_Mid_Id - 255,	STATE_EXTEND_RIGH_ABOV, STATE_EXTEND_ABOV);
+		Copy_State(this->_Extend_Mid_Id + 1,	STATE_EXTEND_RIGH,		STATE_EXTEND_MIDD);
+		Copy_State(this->_Extend_Mid_Id + 257,	STATE_EXTEND_RIGH_BELO, STATE_EXTEND_BELO);
 
 		this->_Extend_Mid_Id -= 1;
 
@@ -499,24 +447,24 @@ void GameStateBase::Reload_Display_State(EState_Extend Extend_Dire)
 		Generate_StateBlock(this->_Extend_Mid_Id - 1);
 		Generate_StateBlock(this->_Extend_Mid_Id + 255);
 
-		this->_GameState_Extend._ABOV = this->_GameState_Extend._LEFT_ABOV;
-		this->_GameState_Extend._MIDD = this->_GameState_Extend._LEFT;
-		this->_GameState_Extend._BELO = this->_GameState_Extend._LEFT_BELO;
+		this->_Extend_State[STATE_EXTEND_ABOV] = this->_Extend_State[STATE_EXTEND_LEFT_ABOV];
+		this->_Extend_State[STATE_EXTEND_MIDD] = this->_Extend_State[STATE_EXTEND_LEFT];
+		this->_Extend_State[STATE_EXTEND_BELO] = this->_Extend_State[STATE_EXTEND_LEFT_BELO];
 
-		Id_Link* Link{ this->Locate_Link(this->_GameState_Extend._MIDD._Id) };
+		Id_Link* Link{ this->Locate_Link(this->_Extend_State[STATE_EXTEND_MIDD]._Id) };
 
 		if (Link && (Link->_Data->_Data_Units.size() == 10))
 		{
-			this->_GameState_Extend._LEFT_ABOV._Id = Link->_Data->_Data_Units.at(6)->_Data;
-			this->_GameState_Extend._LEFT_ABOV._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_LEFT_ABOV]._Id = Link->_Data->_Data_Units.at(6)->_Data;
+			this->_Extend_State[STATE_EXTEND_LEFT_ABOV]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(6)->_Data), STATE_EXTEND_LEFT_ABOV);
 
-			this->_GameState_Extend._LEFT._Id = Link->_Data->_Data_Units.at(2)->_Data;
-			this->_GameState_Extend._LEFT._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_LEFT]._Id = Link->_Data->_Data_Units.at(2)->_Data;
+			this->_Extend_State[STATE_EXTEND_LEFT]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(2)->_Data), STATE_EXTEND_LEFT);
 
-			this->_GameState_Extend._LEFT_BELO._Id = Link->_Data->_Data_Units.at(7)->_Data;
-			this->_GameState_Extend._LEFT_BELO._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_LEFT_BELO]._Id = Link->_Data->_Data_Units.at(7)->_Data;
+			this->_Extend_State[STATE_EXTEND_LEFT_BELO]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(7)->_Data), STATE_EXTEND_LEFT_BELO);
 		}
 
@@ -524,9 +472,9 @@ void GameStateBase::Reload_Display_State(EState_Extend Extend_Dire)
 	}
 	case STATE_EXTEND_RIGH:
 	{
-		Replace_State(this->_Extend_Mid_Id - 257, this->_GameState_Extend._LEFT_ABOV, this->_GameState_Extend._ABOV);
-		Replace_State(this->_Extend_Mid_Id - 1, this->_GameState_Extend._LEFT, this->_GameState_Extend._MIDD);
-		Replace_State(this->_Extend_Mid_Id + 255, this->_GameState_Extend._LEFT_BELO, this->_GameState_Extend._BELO);
+		Copy_State(this->_Extend_Mid_Id - 257,	STATE_EXTEND_LEFT_ABOV, STATE_EXTEND_ABOV);
+		Copy_State(this->_Extend_Mid_Id - 1,	STATE_EXTEND_LEFT,		STATE_EXTEND_MIDD);
+		Copy_State(this->_Extend_Mid_Id + 255,	STATE_EXTEND_LEFT_BELO, STATE_EXTEND_BELO);
 
 		this->_Extend_Mid_Id += 1;
 
@@ -534,24 +482,24 @@ void GameStateBase::Reload_Display_State(EState_Extend Extend_Dire)
 		Generate_StateBlock(this->_Extend_Mid_Id + 1);
 		Generate_StateBlock(this->_Extend_Mid_Id + 257);
 
-		this->_GameState_Extend._ABOV = this->_GameState_Extend._RIGH_ABOV;
-		this->_GameState_Extend._MIDD = this->_GameState_Extend._RIGH;
-		this->_GameState_Extend._BELO = this->_GameState_Extend._RIGH_BELO;
+		this->_Extend_State[STATE_EXTEND_ABOV] = this->_Extend_State[STATE_EXTEND_RIGH_ABOV];
+		this->_Extend_State[STATE_EXTEND_MIDD] = this->_Extend_State[STATE_EXTEND_RIGH];
+		this->_Extend_State[STATE_EXTEND_BELO] = this->_Extend_State[STATE_EXTEND_RIGH_BELO];
 
-		Id_Link* Link{ this->Locate_Link(this->_GameState_Extend._MIDD._Id) };
+		Id_Link* Link{ this->Locate_Link(this->_Extend_State[STATE_EXTEND_MIDD]._Id) };
 
 		if (Link && (Link->_Data->_Data_Units.size() == 10))
 		{
-			this->_GameState_Extend._RIGH_ABOV._Id = Link->_Data->_Data_Units.at(8)->_Data;
-			this->_GameState_Extend._RIGH_ABOV._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_RIGH_ABOV]._Id = Link->_Data->_Data_Units.at(8)->_Data;
+			this->_Extend_State[STATE_EXTEND_RIGH_ABOV]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(8)->_Data), STATE_EXTEND_RIGH_ABOV);
 
-			this->_GameState_Extend._RIGH._Id = Link->_Data->_Data_Units.at(3)->_Data;
-			this->_GameState_Extend._RIGH._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_RIGH]._Id = Link->_Data->_Data_Units.at(3)->_Data;
+			this->_Extend_State[STATE_EXTEND_RIGH]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(3)->_Data), STATE_EXTEND_RIGH);
 
-			this->_GameState_Extend._RIGH_BELO._Id = Link->_Data->_Data_Units.at(9)->_Data;
-			this->_GameState_Extend._RIGH_BELO._Data = new std::vector<StateUnit*>;
+			this->_Extend_State[STATE_EXTEND_RIGH_BELO]._Id = Link->_Data->_Data_Units.at(9)->_Data;
+			this->_Extend_State[STATE_EXTEND_RIGH_BELO]._Data = new std::vector<StateUnit*>;
 			this->CompileStateUnits(Locate_Extend_State(Link->_Data->_Data_Units.at(9)->_Data), STATE_EXTEND_RIGH_BELO);
 		}
 		break;
@@ -833,7 +781,7 @@ void GameStateBase::Generate_StateBlock(int State_Id)
 #endif
 	try
 	{
-		this->_Data_Base.Id_Link_Locate(1, State_Id);
+		this->_Data_Base->Id_Link_Locate(1, State_Id);
 	}
 	catch (std::string)
 	{
@@ -841,17 +789,17 @@ void GameStateBase::Generate_StateBlock(int State_Id)
 		{
 			Set_Data_Size(this->_Data_Size + 1);
 
-			this->_Data_Base.Append_DataChain(RandomBase::GenerateAutoSeed(), 10, 1, State_Id);
-			this->_Data_Base.Append_DataChain(RandomBase::Generate_State(10, 10, true), 0, 1, State_Id);
+			this->_Data_Base->Append_DataChain(RandomBase::GenerateAutoSeed(), 10, 1, State_Id);
+			this->_Data_Base->Append_DataChain(RandomBase::Generate_State(10, 10, true), 0, 1, State_Id);
 
-			this->_Data_Base.Append_DataChain("NULL", 0, 1, State_Id);
-			this->_Data_Base.Append_DataChain("NULL", 0, 1, State_Id);
-			this->_Data_Base.Append_DataChain("NULL", 0, 1, State_Id);
-			this->_Data_Base.Append_DataChain("NULL", 0, 1, State_Id);
-			this->_Data_Base.Append_DataChain("NULL", 0, 1, State_Id);
-			this->_Data_Base.Append_DataChain("NULL", 0, 1, State_Id);
-			this->_Data_Base.Append_DataChain("NULL", 0, 1, State_Id);
-			this->_Data_Base.Append_DataChain("NULL", 0, 1, State_Id);
+			this->_Data_Base->Append_DataChain("NULL", 0, 1, State_Id);
+			this->_Data_Base->Append_DataChain("NULL", 0, 1, State_Id);
+			this->_Data_Base->Append_DataChain("NULL", 0, 1, State_Id);
+			this->_Data_Base->Append_DataChain("NULL", 0, 1, State_Id);
+			this->_Data_Base->Append_DataChain("NULL", 0, 1, State_Id);
+			this->_Data_Base->Append_DataChain("NULL", 0, 1, State_Id);
+			this->_Data_Base->Append_DataChain("NULL", 0, 1, State_Id);
+			this->_Data_Base->Append_DataChain("NULL", 0, 1, State_Id);
 
 			Build_Connect(State_Id);
 		}
@@ -860,7 +808,7 @@ void GameStateBase::Generate_StateBlock(int State_Id)
 
 void GameStateBase::Build_Connect(int State_Id)
 {
-	std::vector<Data_Unit*>* Build_Target{ &this->_Data_Base.Id_Link_Locate(1, State_Id)->_Data->_Data_Units };
+	std::vector<Data_Unit*>* Build_Target{ &this->_Data_Base->Id_Link_Locate(1, State_Id)->_Data->_Data_Units };
 
 	Single_Connect(Build_Target, STATE_LEFT, State_Id - 1);
 	Single_Connect(Build_Target, STATE_RIGH, State_Id + 1, 1);
@@ -872,12 +820,12 @@ void GameStateBase::Build_Connect(int State_Id)
 	Single_Connect(Build_Target, STATE_RIGH_ABOV, State_Id - 255, -1);
 }
 
-void GameStateBase::Replace_State(int Cover_Id, SExtend_State& State_Target, SExtend_State& State_Id)
+void GameStateBase::Copy_State(int Cover_Id, EState_Extend State_Target, EState_Extend State_Id)
 {
-	this->Set_State(Cover_Id, State_Target.Get_Stand_Data());
-	std::vector<StateUnit*>().swap(*State_Target._Data);
-	State_Target._Id = State_Id._Id;
-	State_Target._Data->assign(State_Id._Data->begin(), State_Id._Data->end());
+	this->Set_State(Cover_Id, this->_Extend_State[State_Target].Get_Stand_Data());
+	std::vector<StateUnit*>().swap(*this->_Extend_State[State_Target]._Data);
+	this->_Extend_State[State_Target]._Id = this->_Extend_State[State_Id]._Id;
+	this->_Extend_State[State_Target]._Data->assign(this->_Extend_State[State_Id]._Data->begin(), this->_Extend_State[State_Id]._Data->end());
 }
 
 void GameStateBase::State_Check_Event(GameObject& Character)
@@ -1237,7 +1185,7 @@ void GameStateBase::Reset_Location()
 GameStateBase::GameStateBase(int Width, int Height) :
 	_GameState_Length(Width, Height), _GameState_Adjust(0.0f), _Compile_Success(false), _Extend_Mid_Id(0),
 	_MState(0), _Single_Block_Length(Width, Height), _Is_Adjusting(false), Tanxl_ClassBase("1.2"),
-	_Adjust_Enable(false), _Exac_Location(0, 0), _GameState_Extend(), _Is_Data_Set(false)
+	_Adjust_Enable(false), _Exac_Location(0, 0), _Is_Data_Set(false), _Extend_State(), _Data_Base(new TANXL_DataBase)
 {
 	LocationBase* LCB{ &LocationBase::GetLocationBase() };
 	this->_State_Loc = LCB->New_Location_set("State_Move_Location");
@@ -1245,25 +1193,13 @@ GameStateBase::GameStateBase(int Width, int Height) :
 	this->_Each_Height = 2.0f / this->_GameState_Length._Coord_Y;//10 0.2
 	this->_Each_Width = 2.0f / this->_GameState_Length._Coord_X;//10 0.2
 
-	this->_GameState_Extend._MIDD._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._LEFT._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._RIGH._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._ABOV._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._BELO._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._LEFT_ABOV._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._LEFT_BELO._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._RIGH_ABOV._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._RIGH_BELO._Data = new std::vector<StateUnit*>;
+	_Extend_State = new SExtend_State[9];
 
-	this->_Extend_State[0] = &this->_GameState_Extend._MIDD;
-	this->_Extend_State[1] = &this->_GameState_Extend._LEFT;
-	this->_Extend_State[2] = &this->_GameState_Extend._RIGH;
-	this->_Extend_State[3] = &this->_GameState_Extend._ABOV;
-	this->_Extend_State[4] = &this->_GameState_Extend._BELO;
-	this->_Extend_State[5] = &this->_GameState_Extend._LEFT_ABOV;
-	this->_Extend_State[6] = &this->_GameState_Extend._LEFT_BELO;
-	this->_Extend_State[7] = &this->_GameState_Extend._RIGH_ABOV;
-	this->_Extend_State[8] = &this->_GameState_Extend._RIGH_BELO;
+	for (int i{ 0 }; i < 9; ++i)
+	{
+		this->_Extend_State[i] = *(new SExtend_State());
+		this->_Extend_State[i]._Data = new std::vector<StateUnit*>;
+	}
 }
 
 GameStateBase::~GameStateBase()
@@ -1306,72 +1242,18 @@ void GameStateBase::Set_Enable_Adjust(bool Enable_Adjust, bool Enable_While_Move
 
 bool GameStateBase::Is_State_Exist(EState_Extend State_Id)
 {
-	switch (State_Id)
-	{
-	case STATE_EXTEND_MIDD:
-		return ((this->_GameState_Extend._MIDD._Data) &&
-			(this->_GameState_Extend._MIDD._Data->size() != 0));
-	case STATE_EXTEND_LEFT:
-		return ((this->_GameState_Extend._LEFT._Data) &&
-			(this->_GameState_Extend._LEFT._Data->size() != 0));
-	case STATE_EXTEND_RIGH:
-		return ((this->_GameState_Extend._RIGH._Data) &&
-			(this->_GameState_Extend._RIGH._Data->size() != 0));
-	case STATE_EXTEND_ABOV:
-		return ((this->_GameState_Extend._ABOV._Data) &&
-			(this->_GameState_Extend._ABOV._Data->size() != 0));
-	case STATE_EXTEND_BELO:
-		return ((this->_GameState_Extend._BELO._Data) &&
-			(this->_GameState_Extend._BELO._Data->size() != 0));
-	case STATE_EXTEND_LEFT_ABOV:
-		return ((this->_GameState_Extend._LEFT_ABOV._Data) &&
-			(this->_GameState_Extend._LEFT_ABOV._Data->size() != 0));
-	case STATE_EXTEND_LEFT_BELO:
-		return ((this->_GameState_Extend._LEFT_BELO._Data) &&
-			(this->_GameState_Extend._LEFT_BELO._Data->size() != 0));
-	case STATE_EXTEND_RIGH_ABOV:
-		return ((this->_GameState_Extend._RIGH_ABOV._Data) &&
-			(this->_GameState_Extend._RIGH_ABOV._Data->size() != 0));
-	case STATE_EXTEND_RIGH_BELO:
-		return ((this->_GameState_Extend._RIGH_BELO._Data) &&
-			(this->_GameState_Extend._RIGH_BELO._Data->size() != 0));
-	}
-	return 0;
+	if (State_Id == EState_Extend::STATE_EXTEND_SPEC)
+		return 1;
+	return ((this->_Extend_State[State_Id]._Data) &&
+		(this->_Extend_State[State_Id]._Data->size() != 0));
 }
 
 StateUnit* GameStateBase::Get_StateUnit(EState_Extend State, int Pos)
 {
-	switch (State)
-	{
-	case STATE_EXTEND_MIDD:
-		Pos = Pos % this->_GameState_Extend._MIDD._Data->size();
-		return this->_GameState_Extend._MIDD._Data->at(Pos);
-	case STATE_EXTEND_LEFT:
-		Pos = Pos % this->_GameState_Extend._LEFT._Data->size();
-		return this->_GameState_Extend._LEFT._Data->at(Pos);
-	case STATE_EXTEND_RIGH:
-		Pos = Pos % this->_GameState_Extend._RIGH._Data->size();
-		return this->_GameState_Extend._RIGH._Data->at(Pos);
-	case STATE_EXTEND_ABOV:
-		Pos = Pos % this->_GameState_Extend._ABOV._Data->size();
-		return this->_GameState_Extend._ABOV._Data->at(Pos);
-	case STATE_EXTEND_BELO:
-		Pos = Pos % this->_GameState_Extend._BELO._Data->size();
-		return this->_GameState_Extend._BELO._Data->at(Pos);
-	case STATE_EXTEND_LEFT_ABOV:
-		Pos = Pos % this->_GameState_Extend._LEFT_ABOV._Data->size();
-		return this->_GameState_Extend._LEFT_ABOV._Data->at(Pos);
-	case STATE_EXTEND_LEFT_BELO:
-		Pos = Pos % this->_GameState_Extend._LEFT_BELO._Data->size();
-		return this->_GameState_Extend._LEFT_BELO._Data->at(Pos);
-	case STATE_EXTEND_RIGH_ABOV:
-		Pos = Pos % this->_GameState_Extend._RIGH_ABOV._Data->size();
-		return this->_GameState_Extend._RIGH_ABOV._Data->at(Pos);
-	case STATE_EXTEND_RIGH_BELO:
-		Pos = Pos % this->_GameState_Extend._RIGH_BELO._Data->size();
-		return this->_GameState_Extend._RIGH_BELO._Data->at(Pos);
-	}
-	return nullptr;
+	if (State == EState_Extend::STATE_EXTEND_SPEC)
+		return nullptr;
+	Pos = Pos % this->_Extend_State[State]._Data->size();
+	return this->_Extend_State[State]._Data->at(Pos);
 }
 
 StateUnit* GameStateBase::Get_State(int LocationX, int LocationY)
@@ -1492,7 +1374,7 @@ Id_Link* GameStateBase::Locate_Link(std::string Link_Name)
 {
 	for (int i{ 1 }; i < (this->_Data_Size + 1); ++i)
 	{
-		Id_Link* Link{ this->_Data_Base.Id_Link_Search(i) };
+		Id_Link* Link{ this->_Data_Base->Id_Link_Search(i) };
 #if _TANXL_GAMESTATE_LINK_SEARCH_DATA_OUTPUT_
 		std::cout << i << " : " << Link->_Data->_Data_Units.at(0)->_Data << std::endl;
 #endif
@@ -1504,7 +1386,7 @@ Id_Link* GameStateBase::Locate_Link(std::string Link_Name)
 
 GameStateBase::GameStateBase(const GameStateBase&) :_GameState_Length(0, 0), _GameState_Adjust(0), _Extend_Mid_Id(0),
 _Compile_Success(false), _MState(0), _Single_Block_Length(0, 0), _Is_Adjusting(false), Tanxl_ClassBase("1.1"),
-_Adjust_Enable(false), _Exac_Location(0, 0), _GameState_Extend(), _Is_Data_Set(false)
+_Adjust_Enable(false), _Exac_Location(0, 0), _Is_Data_Set(false), _Extend_State(), _Data_Base(new TANXL_DataBase)
 {
 	LocationBase* LCB{ &LocationBase::GetLocationBase() };
 	this->_State_Loc = LCB->New_Location_set("State_Move_Location");
@@ -1512,15 +1394,13 @@ _Adjust_Enable(false), _Exac_Location(0, 0), _GameState_Extend(), _Is_Data_Set(f
 	this->_Each_Height = 2.0f / this->_GameState_Length._Coord_Y;//10 0.2
 	this->_Each_Width = 2.0f / this->_GameState_Length._Coord_X;//10 0.2
 
-	this->_GameState_Extend._MIDD._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._LEFT._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._RIGH._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._ABOV._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._BELO._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._LEFT_ABOV._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._LEFT_BELO._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._RIGH_ABOV._Data = new std::vector<StateUnit*>;
-	this->_GameState_Extend._RIGH_BELO._Data = new std::vector<StateUnit*>;
+	_Extend_State = new SExtend_State[9];
+
+	for (int i{ 0 }; i < 9; ++i)
+	{
+		this->_Extend_State[i] = *(new SExtend_State());
+		this->_Extend_State[i]._Data = new std::vector<StateUnit*>;
+	}
 }
 
 GameStateBase& GameStateBase::operator=(const GameStateBase&) { return *this; }
@@ -1541,7 +1421,7 @@ bool GameStateBase::Get_Engine_File()
 	if (!this->_Is_Data_Set)
 	{
 		this->_Is_Data_Set = true;
-		if (!this->_Data_Base.Get_LocalData("Tanxl Engine SystemInfor"))
+		if (!this->_Data_Base->Get_LocalData("Tanxl Engine SystemInfor"))
 			return false;
 }
 	return true;
@@ -1583,28 +1463,9 @@ Tanxl_Coord<int> GameStateBase::Get_StateLength()const
 
 std::vector<StateUnit*>* GameStateBase::Get_GameState(EState_Extend State_Id) const
 {
-	switch (State_Id)
-	{
-	case STATE_EXTEND_MIDD:
-		return this->_GameState_Extend._MIDD._Data;
-	case STATE_EXTEND_LEFT:
-		return this->_GameState_Extend._LEFT._Data;
-	case STATE_EXTEND_RIGH:
-		return this->_GameState_Extend._RIGH._Data;
-	case STATE_EXTEND_ABOV:
-		return this->_GameState_Extend._ABOV._Data;
-	case STATE_EXTEND_BELO:
-		return this->_GameState_Extend._BELO._Data;
-	case STATE_EXTEND_LEFT_ABOV:
-		return this->_GameState_Extend._LEFT_ABOV._Data;
-	case STATE_EXTEND_LEFT_BELO:
-		return this->_GameState_Extend._LEFT_BELO._Data;
-	case STATE_EXTEND_RIGH_ABOV:
-		return this->_GameState_Extend._RIGH_ABOV._Data;
-	case STATE_EXTEND_RIGH_BELO:
-		return this->_GameState_Extend._RIGH_BELO._Data;
-	}
-	return nullptr;
+	if (State_Id == EState_Extend::STATE_EXTEND_SPEC)
+		return nullptr;
+	return this->_Extend_State[State_Id]._Data;
 }
 
 State_Policy::State_Policy(std::string Name, int State_Status)

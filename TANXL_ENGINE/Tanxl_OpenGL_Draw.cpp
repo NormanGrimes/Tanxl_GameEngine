@@ -6,9 +6,9 @@
 
 const static int Health_Slot_Length{ 22 };
 const static std::string MainVersion{ "3" };
-const static std::string SubVersion{ "27" };
+const static std::string SubVersion{ "31" };
 const static std::wstring wMainVersion{ L"3" };
-const static std::wstring wSubVersion{ L"27" };
+const static std::wstring wSubVersion{ L"31" };
 
 static FontBase* Font{ &FontBase::GetFontBase() };
 
@@ -345,6 +345,22 @@ void OpenGL_Draw::Update_VertData(glm::ivec2* StateInfor)
 		if (i % (this->_Scene_Int._Coord_X + this->_PreLoads * 2) == 0)
 			std::cout << std::endl;
 #endif
+	}
+}
+
+bool OpenGL_Draw::Check_Texture(SLayerId_AndTexture LayerTex)
+{
+	if (LayerTex._Texture_Count > this->_TextureSize)
+		throw "Error : Too many Texture !";
+	for (int i{ 0 }; i < this->_Layer_Loaded.size(); ++i)
+		if (this->_Layer_Loaded.at(i) == LayerTex._Layer_Id)
+			return true;
+	this->_Current_TexSize += LayerTex._Texture_Count;
+	while (this->_Current_TexSize > this->_TextureSize)
+	{
+		this->_Current_TexSize -= this->_Layer_Memory_Manager.front()._Texture_Count;
+		this->_Layer_Loaded.erase(this->_Layer_Loaded.begin());
+		this->_Layer_Memory_Manager.pop();
 	}
 }
 
@@ -953,4 +969,81 @@ void MiddleScene::Set_MaxFrame(int MaxFrame)
 	if (MaxFrame < 0)//设置错误值时 重置为默认值
 		this->_Max_Middle_Frame = 200;
 	this->_Max_Middle_Frame = MaxFrame;
+}
+
+int Layer::_Layer_Count = 0;
+
+inline Layer::Layer(OpenGL_Draw* DrawEngine) :_DrawEngine(DrawEngine), _Shader_Program(0),
+_Coord_Counts(0), _ReuseInfor(), _Layer_Id(_Layer_Count++) {}
+
+inline Layer::Layer(OpenGL_Draw* DrawEngine, const char* VertShader_Program, const char* FragShader_Program, int Coord_Counts) :
+	_DrawEngine(DrawEngine), _Coord_Counts(Coord_Counts), _ReuseInfor(), _Layer_Id(_Layer_Count++)
+{
+	_Shader_Program = OpenGL_Render::createShaderProgram(VertShader_Program, FragShader_Program);
+}
+
+inline void Layer::Init_Shader(const char* VertShader_Program, const char* FragShader_Program, int Coord_Counts)
+{
+	_Coord_Counts = Coord_Counts;
+	_Shader_Program = OpenGL_Render::createShaderProgram(VertShader_Program, FragShader_Program);
+}
+
+inline void Layer::Set_ReuseTexture(int Shader_Location, const char* Texture)//Init only once
+{
+	static int Reinit_Textrue_Target{ 5 };
+	_ReuseInfor.push_back(new ReuseTextureInfor(Shader_Location, Reinit_Textrue_Target++, Texture));
+}
+
+inline void Layer::Set_ReuseTexture(const char* Texture)
+{
+	static int Reinit_Textrue_Target{ 5 };
+	_ReuseInfor.push_back(new ReuseTextureInfor(-1, Reinit_Textrue_Target++, Texture));
+}
+
+inline void Layer::Draw_Layer(int Coord_Counts)
+{
+	glUseProgram(_Shader_Program);
+	glDrawArrays(GL_TRIANGLES, 0, Coord_Counts);
+}
+
+inline void Layer::Draw_Layer()
+{
+	glUseProgram(_Shader_Program);
+	glDrawArrays(GL_TRIANGLES, 0, _Coord_Counts);
+}
+
+inline void Layer::Set_UniformValue(int UniformId, int Value)
+{
+	glProgramUniform1i(this->_Shader_Program, UniformId, Value);
+}
+
+inline void Layer::Set_UniformValue(int UniformId, float Value)
+{
+	glProgramUniform1f(this->_Shader_Program, UniformId, Value);
+}
+
+inline void Layer::Set_UniformValue(const char* UniformName, glm::ivec2& StateData)
+{
+	GLint StatePos{ glGetUniformLocation(this->_Shader_Program, UniformName) };
+	glProgramUniform2iv(this->_Shader_Program, StatePos, 1, glm::value_ptr(StateData));
+}
+
+inline void Layer::Set_UniformValue(int UniformId, glm::mat4 Value)
+{
+	glUniformMatrix4fv(UniformId, 1, GL_FALSE, glm::value_ptr(Value));
+}
+
+inline void Layer::Reload_Texture()
+{
+	for (int i{ 0 }; i < _ReuseInfor.size(); ++i)
+	{
+		_DrawEngine->Reinit_Texture(_ReuseInfor.at(i)->_ReuseTextureId, _ReuseInfor.at(i)->_ReuseTexture);
+		if (_ReuseInfor.at(i)->_ShaderLocation != -1)
+			glProgramUniform1i(this->_Shader_Program, _ReuseInfor.at(i)->_ShaderLocation, _ReuseInfor.at(i)->_ReuseTextureId);
+	}
+}
+
+int Layer::Get_Layer_Id() const
+{
+	return this->_Layer_Id;
 }
