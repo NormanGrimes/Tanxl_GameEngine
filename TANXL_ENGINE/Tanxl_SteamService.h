@@ -2,6 +2,7 @@
 // LAST_UPDATE 2024-07-15 18:03
 // 库存类增加库存物品数量获取接口
 // 增加一个库存服务的回调函数
+// 增加宏控制控制台信息输出
 
 #pragma once
 
@@ -20,6 +21,8 @@
 
 #define _STEAM_ALPHA_VERSION_ 0
 #define _STEAM_REINIT_ENABLE_ 0
+
+#define _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_  1
 
 
 enum ETanxl_Inventory_ItemDefId

@@ -21,6 +21,11 @@
 // 绘制层类的定义移入源文件
 // 绘制层类增加层编号设定
 // 增加纹理复用内存管理功能
+// 修复检测纹理接口不是所有位置都有返回值的问题
+// 新增纹理内存管理类
+// 层编号与纹理数结构体增加两个构造函数
+// 纹理内存分区为静态区和动态区
+// 移除绘制类中的纹理内存管理部分
 
 #pragma once
 
@@ -526,8 +531,31 @@ struct ReuseTextureInfor
 
 struct SLayerId_AndTexture
 {
-	int _Layer_Id;
+	SLayerId_AndTexture();
+	SLayerId_AndTexture(short Layer_Id, int Texture_Count);
+
+	short _Layer_Id;
 	int _Texture_Count;
+};
+
+class TextureMemoryContorl
+{
+public:
+	TextureMemoryContorl(OpenGL_Draw* _DrawEngine, int StaticSize, int DynamicSize);
+
+	bool Check_Texture(short Layer_Id) const;
+	//↓记录动态纹理的添加 不含对重复添加的检测 需要在Check_Texture之后调用
+	bool Append_Texture(SLayerId_AndTexture LiaT);
+
+private:
+	short _StaticSize;
+	short _DynamicSize;
+
+	short _LayerSize;
+	SLayerId_AndTexture* _LayerDynamic;
+	SLayerId_AndTexture* _LayerStatic;
+
+	OpenGL_Draw* _DrawEngine;
 };
 
 class Layer
@@ -633,7 +661,6 @@ public:
 	void Enable_State_Adjust(bool Enable);
 	//用于第一次或重新加载整个地图场景
 	void Update_VertData(glm::ivec2* StateInfor);
-	bool Check_Texture(SLayerId_AndTexture LayerTex);
 	int Get_Adjust_Status() const;
 	//获取预载的数值
 	int Get_PreLoad() const;
@@ -690,9 +717,6 @@ private:
 	double _Delta_Time{ 0 };
 	//新版动作测试
 	std::vector<Motion_Cycle*> _MotionS;
-	//纹理内存管理
-	std::vector<int> _Layer_Loaded;
-	std::queue<SLayerId_AndTexture> _Layer_Memory_Manager;
 	//页面测试
 	Layer* MiddleLayer;
 	Layer* GameTalkLayer;

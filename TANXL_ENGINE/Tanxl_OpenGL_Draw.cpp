@@ -348,22 +348,6 @@ void OpenGL_Draw::Update_VertData(glm::ivec2* StateInfor)
 	}
 }
 
-bool OpenGL_Draw::Check_Texture(SLayerId_AndTexture LayerTex)
-{
-	if (LayerTex._Texture_Count > this->_TextureSize)
-		throw "Error : Too many Texture !";
-	for (int i{ 0 }; i < this->_Layer_Loaded.size(); ++i)
-		if (this->_Layer_Loaded.at(i) == LayerTex._Layer_Id)
-			return true;
-	this->_Current_TexSize += LayerTex._Texture_Count;
-	while (this->_Current_TexSize > this->_TextureSize)
-	{
-		this->_Current_TexSize -= this->_Layer_Memory_Manager.front()._Texture_Count;
-		this->_Layer_Loaded.erase(this->_Layer_Loaded.begin());
-		this->_Layer_Memory_Manager.pop();
-	}
-}
-
 GLFWwindow* OpenGL_Draw::Get_Window()const
 {
 	return this->_Main_Window;
@@ -1046,4 +1030,28 @@ inline void Layer::Reload_Texture()
 int Layer::Get_Layer_Id() const
 {
 	return this->_Layer_Id;
+}
+
+SLayerId_AndTexture::SLayerId_AndTexture() :_Layer_Id(0), _Texture_Count(0) {}
+
+SLayerId_AndTexture::SLayerId_AndTexture(short Layer_Id, int Texture_Count) :_Layer_Id(Layer_Id), _Texture_Count(Texture_Count) {}
+
+TextureMemoryContorl::TextureMemoryContorl(OpenGL_Draw* DrawEngine, int StaticSize, int DynamicSize) :
+	_DrawEngine(DrawEngine), _StaticSize(StaticSize), _DynamicSize(DynamicSize), _LayerSize(0)
+{
+	this->_LayerDynamic = new SLayerId_AndTexture[DynamicSize];
+	this->_LayerStatic = new SLayerId_AndTexture[StaticSize];
+}
+
+bool TextureMemoryContorl::Check_Texture(short Layer_Id) const
+{
+	for (int i{ 0 }; i < this->_LayerSize; ++i)
+		if (this->_LayerDynamic[i]._Layer_Id == Layer_Id)
+			return true;
+	return false;
+}
+
+bool TextureMemoryContorl::Append_Texture(SLayerId_AndTexture LiaT)
+{
+	return false;
 }

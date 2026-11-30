@@ -191,7 +191,9 @@ bool Steam_Service::Reinit_Steam()
 	{
 		if (SteamAPI_RestartAppIfNecessary(1929530))
 		{
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
 			std::cout << "Fail to init SteamAPI_(1929530) !" << std::endl;
+#endif
 			_Steam_API_InitStatus = 1;
 #if _STEAM_ALPHA_VERSION_
 			exit(0);
@@ -202,7 +204,9 @@ bool Steam_Service::Reinit_Steam()
 			if (!SteamAPI_Init())
 			{
 				_Steam_API_InitStatus = 1;
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
 				std::cout << "Fail to init Steam API !" << std::endl;
+#endif
 			}
 			else
 			{
@@ -213,6 +217,7 @@ bool Steam_Service::Reinit_Steam()
 				_SteamApps = SteamApps();
 				_SteamUserStats = SteamUserStats();
 
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
 				std::cout << "Current user Name :" << SteamFriends()->GetPersonaName() << std::endl;
 				std::cout << "Current user State :" << SteamFriends()->GetPersonaState() << std::endl;
 				std::cout << "Current user SteamId :" << _SteamApps->GetAppOwner().GetAccountID() << std::endl;
@@ -220,6 +225,7 @@ bool Steam_Service::Reinit_Steam()
 				std::cout << "Current Language :" << _SteamApps->GetCurrentGameLanguage() << std::endl;
 
 				std::cout << "Steam API Init Success !" << std::endl;
+#endif
 			}
 		}
 	}
@@ -267,7 +273,9 @@ void Tanxl_Achievement::UnlockAchievement(Achievement_t& achievement)
 	if (Steam_Service::GetSteamUserStats() != nullptr)
 	{
 		Steam_Service::GetSteamUserStats()->SetAchievement(achievement.m_pchAchievementID);
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
 		std::cout << "Achievement Unlock Called !" << std::endl;
+#endif
 	}
 }
 
@@ -358,7 +366,9 @@ Tanxl_Achievement::Tanxl_Achievement() :
 	_Achievement_State_Subject(), _Achievement_Count_Subject(), _State_Remove_List_Size(0),
 	_State_RemoveList(), _Count_Remove_List_Size(0), _Count_RemoveList()
 {
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
 	std::cout << "Achievement Init Called" << std::endl;
+#endif
 	Steam_Service::Reinit_Steam();
 
 	ISteamUserStats* UserStatus{ Steam_Service::GetSteamUserStats() };
@@ -394,6 +404,9 @@ void Achievement_State_Observer::EventCheck(int& EventId)
 			{
 				static SoundBase* SB{ &SoundBase::GetSoundBase() };
 				SB->Play_Sound("music/Game_Achievement_Unlock.wav");
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
+				std::cout << "Achievement Unlocked" << std::endl;
+#endif
 				Tanxl_Achievement::Get_AchievementBase().UnlockAchievement(_Achievement);
 			}
 		}
@@ -411,7 +424,9 @@ void Achievement_Count_Observer::EventCheck(CountAchType& Data)
 		{
 			static SoundBase* SB{ &SoundBase::GetSoundBase() };
 			SB->Play_Sound("music/Game_Achievement_Unlock.wav");
-			std::cout << "Unlock" << std::endl;
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
+			std::cout << "Achievement Unlocked" << std::endl;
+#endif
 			Tanxl_Achievement::Get_AchievementBase().UnlockAchievement(_Achievement);
 		}
 	}
@@ -437,7 +452,9 @@ void Tanxl_Inventory::RefreshFromServer()
 	if (!_SteamInventoryInit_Status)
 		return;
 	this->_Steam_Invetory->GetAllItems(NULL);
-	std::cout << "Item Size :" << this->GetInventoryItemSize() << std::endl;;
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
+	std::cout << "Item Size :" << this->GetInventoryItemSize() << std::endl;
+#endif
 }
 
 void Tanxl_Inventory::CheckForItemDrops()
@@ -446,12 +463,16 @@ void Tanxl_Inventory::CheckForItemDrops()
 		return;
 	_Steam_Invetory->TriggerItemDrop(&_PlaytimeRequestResult, Tanxl_Item_Collection_01);
 	_Steam_Invetory->DestroyResult(_PlaytimeRequestResult);
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
 	std::cout << "Item Drop Called !" << std::endl;
+#endif
 
 	std::list<TanxlItem*>::iterator iter;
 	for (iter = _listPlayerItems.begin(); iter != _listPlayerItems.end(); ++iter)
 	{
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
 		std::cout << "InstanceId :" << (*iter)->GetItemId() << std::endl;
+#endif
 	}
 	std::cout << std::endl;
 }
@@ -490,6 +511,9 @@ _Steam_Invetory(nullptr), Tanxl_ClassBase("0.2")
 	{
 		_SteamInventoryInit_Status = true;
 		_Steam_Invetory->LoadItemDefinitions();
+#ifdef _TANXL_STEAMSERVICE_PROGRESS_DEBUG_OUTPUT_
+		std::cout << "Inventory Size :" << this->_listPlayerItems.size() << std::endl;
+#endif
 	}
 }
 
