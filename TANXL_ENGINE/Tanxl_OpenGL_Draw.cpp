@@ -26,7 +26,8 @@ OpenGL_Draw::OpenGL_Draw(int ScreenWidth, int ScreenHeight, bool Window_Adjust) 
 _Screen_Length(ScreenWidth, ScreenHeight), _Main_Window(nullptr), _Window_Adjust_Enable(Window_Adjust),
 _Clear_Function(true), _PreLoads(0), _StateInfor(), Tanxl_ClassBase("1.4"), StartMenuLayer(new Layer(this)),
 AdjustPlayerLayer(new Layer(this)), PlayerHealthLayer(new Layer(this)), GameStateLayer(new Layer(this)),
-GameEventLayer(new Layer(this)), GameTalkLayer(new Layer(this)), MiddleLayer(new Layer(this)) {}
+GameEventLayer(new Layer(this)), GameTalkLayer(new Layer(this)), MiddleLayer(new Layer(this)),
+_TMC(new TextureMemoryControl(5, 20)) {}
 
 void OpenGL_Draw::Init_Texture_Slot()
 {
@@ -1027,23 +1028,31 @@ inline void Layer::Reload_Texture()
 	}
 }
 
+SLayerId_AndTexture Layer::Get_Layer_Infor()
+{
+	return SLayerId_AndTexture(this, this->_Layer_Id, static_cast<int>(this->_ReuseInfor.size()));
+}
+
 int Layer::Get_Layer_Id() const
 {
 	return this->_Layer_Id;
 }
 
-SLayerId_AndTexture::SLayerId_AndTexture() :_Layer_Id(0), _Texture_Count(0) {}
+SLayerId_AndTexture::SLayerId_AndTexture() :
+	_Layer(nullptr), _Layer_Id(0), _Texture_Count(0) {}
 
-SLayerId_AndTexture::SLayerId_AndTexture(short Layer_Id, int Texture_Count) :_Layer_Id(Layer_Id), _Texture_Count(Texture_Count) {}
+SLayerId_AndTexture::SLayerId_AndTexture(Layer* CLayer, short Layer_Id, int Texture_Count) :
+	_Layer(CLayer), _Layer_Id(Layer_Id), _Texture_Count(Texture_Count) {}
 
-TextureMemoryContorl::TextureMemoryContorl(OpenGL_Draw* DrawEngine, int StaticSize, int DynamicSize) :
-	_DrawEngine(DrawEngine), _StaticSize(StaticSize), _DynamicSize(DynamicSize), _LayerSize(0)
+TextureMemoryControl::TextureMemoryControl(int StaticSize, int DynamicSize) :
+	_StaticSize(StaticSize), _DynamicSize(DynamicSize),
+	_CurStatic(0), _CurDynamic(0), _LayerSize(0), _DynamicTextureS(0)
 {
 	this->_LayerDynamic = new SLayerId_AndTexture[DynamicSize];
 	this->_LayerStatic = new SLayerId_AndTexture[StaticSize];
 }
 
-bool TextureMemoryContorl::Check_Texture(short Layer_Id) const
+bool TextureMemoryControl::Check_Texture(short Layer_Id) const
 {
 	for (int i{ 0 }; i < this->_LayerSize; ++i)
 		if (this->_LayerDynamic[i]._Layer_Id == Layer_Id)
@@ -1051,7 +1060,62 @@ bool TextureMemoryContorl::Check_Texture(short Layer_Id) const
 	return false;
 }
 
-bool TextureMemoryContorl::Append_Texture(SLayerId_AndTexture LiaT)
+bool TextureMemoryControl::Append_Texture(SLayerId_AndTexture LiaT, bool Is_Dynamic)
 {
+	if (Is_Dynamic)
+	{
+		if ((LiaT._Texture_Count + this->_DynamicTextureS) < this->_DynamicSize)
+		{
+			this->_LayerDynamic[this->_CurDynamic++] = *(new SLayerId_AndTexture(LiaT));
+			this->_DynamicTextureS += LiaT._Texture_Count;
+			return true;
+		}
+		else
+		{
+			int Remove_Count{ 0 };
+			for (; Remove_Count < this->_CurDynamic; ++Remove_Count)
+			{
+				this->_DynamicTextureS -= this->_LayerDynamic[Remove_Count]._Texture_Count;
+				delete &this->_LayerDynamic[Remove_Count];
+				if ((LiaT._Texture_Count + this->_DynamicTextureS) < this->_DynamicSize)
+				{
+					this->_LayerDynamic[this->_CurDynamic++] = *(new SLayerId_AndTexture(LiaT));
+					this->_DynamicTextureS += LiaT._Texture_Count;
+					break;
+				}
+			}
+			for (int i{ 0 }; (i + Remove_Count) < this->_CurDynamic; ++i)
+			{
+				this->_LayerDynamic[i] = this->_LayerDynamic[Remove_Count + i];
+			}
+			return true;
+		}
+	}
+	else
+	{
+		if ((this->_CurStatic + LiaT._Texture_Count) < this->_StaticSize)
+		{
+			if (LiaT._Texture_Count != 1)//静态区仅支持包含一个纹理的绘制层
+				return false;
+			this->_LayerStatic[this->_StaticSize++] = *(new SLayerId_AndTexture(LiaT));
+			return true;
+		}
+	}
 	return false;
+}
+
+void TextureMemoryControl::Init_Static()
+{
+	for (int i{ 0 }; i < this->_CurStatic; ++i)
+	{
+		this->_LayerStatic[i]._Layer->Reload_Texture();
+	}
+}
+
+void TextureMemoryControl::Init_Dynamic()
+{
+	for (int i{ 0 }; i < this->_CurDynamic; ++i)
+	{
+		this->_LayerDynamic[i]._Layer->Reload_Texture();
+	}
 }

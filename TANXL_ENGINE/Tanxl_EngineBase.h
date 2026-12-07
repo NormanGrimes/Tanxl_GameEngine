@@ -7,6 +7,7 @@
 // 移动地图单元类到引擎基础模块中
 // 优化引擎基础类的内存空间
 // 完成中文字符的显示功能
+// 引擎基础类移除名称成员
 
 #pragma once
 
@@ -29,27 +30,20 @@ class Tanxl_ClassBase
 {
 public:
 	Tanxl_ClassBase(std::string Version, std::string Name = "UNDEFINE NAME") :
-		_Version(new std::string(Version)), _Name(new std::string(Name)) {}
+		_Version(new std::string(Version)) {}
 
 	inline std::string Get_Version()
 	{
 		return *this->_Version;
 	}
 
-	inline std::string Get_Name()
-	{
-		return *this->_Name;
-	}
-
 	virtual ~Tanxl_ClassBase()
 	{
 		delete this->_Version;
-		delete this->_Name;
 	}
 
 private:
 	const std::string* _Version;
-	const std::string* _Name;
 };
 
 //StateUnit

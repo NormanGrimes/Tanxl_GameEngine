@@ -26,6 +26,11 @@
 // 层编号与纹理数结构体增加两个构造函数
 // 纹理内存分区为静态区和动态区
 // 移除绘制类中的纹理内存管理部分
+// 绘制层类增加通用信息获取接口
+// 纹理内存管理类增加记录当前绑定类数量的私有成员
+// 完成纹理内存管理类的添加纹理接口
+// 纹理内存管理类增加静态与动态纹理初始化接口
+// 纹理内存管理类移除绘制类指针
 
 #pragma once
 
@@ -57,6 +62,7 @@
 
 class Motion_Cycle;
 class OpenGL_Draw;
+class Layer;
 
 struct Motion_Struct;
 
@@ -532,30 +538,39 @@ struct ReuseTextureInfor
 struct SLayerId_AndTexture
 {
 	SLayerId_AndTexture();
-	SLayerId_AndTexture(short Layer_Id, int Texture_Count);
+	SLayerId_AndTexture(Layer* CLayer, short Layer_Id, int Texture_Count);
 
+	Layer* _Layer;
 	short _Layer_Id;
 	int _Texture_Count;
 };
 
-class TextureMemoryContorl
+class TextureMemoryControl
 {
 public:
-	TextureMemoryContorl(OpenGL_Draw* _DrawEngine, int StaticSize, int DynamicSize);
+	TextureMemoryControl(int StaticSize, int DynamicSize);
 
 	bool Check_Texture(short Layer_Id) const;
 	//↓记录动态纹理的添加 不含对重复添加的检测 需要在Check_Texture之后调用
-	bool Append_Texture(SLayerId_AndTexture LiaT);
+	bool Append_Texture(SLayerId_AndTexture LiaT, bool Is_Dynamic = true);
+
+	void Init_Static();
+
+	void Init_Dynamic();
 
 private:
 	short _StaticSize;
 	short _DynamicSize;
 
-	short _LayerSize;
-	SLayerId_AndTexture* _LayerDynamic;
-	SLayerId_AndTexture* _LayerStatic;
+	short _CurStatic;
+	short _CurDynamic;
+	short _DynamicTextureS;
 
-	OpenGL_Draw* _DrawEngine;
+	short _LayerSize;
+
+	SLayerId_AndTexture* _LayerDynamic;
+	//静态纹理区仅支持包含一个纹理的绘制层
+	SLayerId_AndTexture* _LayerStatic;
 };
 
 class Layer
@@ -584,6 +599,8 @@ public:
 	void Set_UniformValue(int UniformId, glm::mat4 Value);
 
 	void Reload_Texture();
+
+	SLayerId_AndTexture Get_Layer_Infor();
 
 	int Get_Layer_Id() const;
 
@@ -725,6 +742,8 @@ private:
 	Layer* PlayerHealthLayer;
 	Layer* AdjustPlayerLayer;
 	Layer* StartMenuLayer;
+
+	TextureMemoryControl* _TMC;
 
 	GLFWwindow* _Main_Window;
 	glm::ivec2* _StateInfor;
