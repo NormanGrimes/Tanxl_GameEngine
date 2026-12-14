@@ -31,6 +31,11 @@
 // 完成纹理内存管理类的添加纹理接口
 // 纹理内存管理类增加静态与动态纹理初始化接口
 // 纹理内存管理类移除绘制类指针
+// 纹理内存管理类添加纹理接口返回起始纹理编号
+// 修复纹理内存管理类添加静态纹理时内存泄漏的问题
+// 游戏主角的纹理移入静态区绘制
+// 纹理内存管理类添加纹理接口拆分为两个
+// 绘制循环中有关游戏状态的变量转移到显示接口
 
 #pragma once
 
@@ -517,7 +522,7 @@ namespace TanxlOD
 
 enum EGame_Status
 {
-	GAME_NO_STATUS,
+	GAME_NO_STATUS = -1,
 	GAME_START_MENU,
 	GAME_PLAYER_ACTIVE,
 	GAME_STORE_BUYING_PAGE,
@@ -552,7 +557,9 @@ public:
 
 	bool Check_Texture(short Layer_Id) const;
 	//↓记录动态纹理的添加 不含对重复添加的检测 需要在Check_Texture之后调用
-	bool Append_Texture(SLayerId_AndTexture LiaT, bool Is_Dynamic = true);
+	int Append_Dynamic_Texture(SLayerId_AndTexture LiaT);
+
+	int Append_Static_Texture() const;
 
 	void Init_Static();
 
@@ -710,7 +717,7 @@ private:
 	//记载额外加载的地图环数量
 	int _PreLoads;
 	//当前绘制状态 为0时绘制起始界面为1绘制游戏画面
-	int _Draw_Status{ 0 };
+	int _Draw_Status{ GAME_START_MENU };
 	//最大的中间页面编号
 	int _Max_Middle_Frame{ 0 };
 	//记录地图数据信息的长度
@@ -719,6 +726,10 @@ private:
 	int _TextureSize{ 25 };
 	//当前已使用的复用纹理的数量
 	int _Current_TexSize{ 0 };
+	//当前静态复用纹理的数量
+	int* _Texture_Static_Slot;
+	//当前动态复用纹理的数量
+	int* _Texture_Dynamic_Slot;
 	//记录地图场景的高度与宽度基本矩形行数
 	Tanxl_Coord<int> _Scene_Int{ 0, 0 };
 	//窗口的宽/高度

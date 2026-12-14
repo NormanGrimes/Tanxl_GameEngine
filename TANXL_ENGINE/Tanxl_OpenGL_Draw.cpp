@@ -27,7 +27,11 @@ _Screen_Length(ScreenWidth, ScreenHeight), _Main_Window(nullptr), _Window_Adjust
 _Clear_Function(true), _PreLoads(0), _StateInfor(), Tanxl_ClassBase("1.4"), StartMenuLayer(new Layer(this)),
 AdjustPlayerLayer(new Layer(this)), PlayerHealthLayer(new Layer(this)), GameStateLayer(new Layer(this)),
 GameEventLayer(new Layer(this)), GameTalkLayer(new Layer(this)), MiddleLayer(new Layer(this)),
-_TMC(new TextureMemoryControl(5, 20)) {}
+_TMC(new TextureMemoryControl(5, 20))
+{
+	this->_Texture_Static_Slot = new int[5];
+	this->_Texture_Dynamic_Slot = new int[20];
+}
 
 void OpenGL_Draw::Init_Texture_Slot()
 {
@@ -150,26 +154,30 @@ void OpenGL_Draw::init(GameStateBase* State)
 
 	Init_Texture_Slot();
 
-	this->_MotionS.push_back(new Motion_Cycle(5, this));
+	this->_Texture_Static_Slot[0] = _TMC->Append_Static_Texture();
+
+	std::cout << "Static [0] = " << this->_Texture_Static_Slot[0] << std::endl;
+
+	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Static_Slot[0], this));
 	this->_MotionS.at(0)->Append_Montion_Image(TanxlOD::Princess_01_Blink);
 	this->_MotionS.at(0)->Append_Montion_Image(TanxlOD::TexPrincess_01, 250);
 
-	this->_MotionS.push_back(new Motion_Cycle(5, this, true));
+	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Static_Slot[0], this, true));
 	this->_MotionS.at(1)->Append_Montion_Image(TanxlOD::Princess_02_Run);
 	this->_MotionS.at(1)->Set_Idle_Image(TanxlOD::TexPrincess_02);
 
-	this->_MotionS.push_back(new Motion_Cycle(5, this));
+	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Static_Slot[0], this));
 	this->_MotionS.at(2)->Set_Idle_Image(TanxlOD::TexPrincess_03);
 
-	this->_MotionS.push_back(new Motion_Cycle(5, this, true));
+	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Static_Slot[0], this, true));
 	this->_MotionS.at(3)->Append_Montion_Image(TanxlOD::Princess_04_Run);
 	this->_MotionS.at(3)->Set_Idle_Image(TanxlOD::TexPrincess_04);
 
-	this->_MotionS.push_back(new Motion_Cycle(5, this));
+	this->_MotionS.push_back(new Motion_Cycle(this->_Texture_Static_Slot[0], this));
 	this->_MotionS.at(4)->Append_Montion_Image(TanxlOD::Princess_01_Run);
 	this->_MotionS.at(4)->Set_Idle_Image(TanxlOD::TexPrincess_01);
-
-	AdjustPlayerLayer->Set_UniformValue(6, 5);
+	
+	AdjustPlayerLayer->Set_UniformValue(6, this->_Texture_Static_Slot[0]);
 
 	GameTalkLayer->Set_ReuseTexture(2, TanxlOD::TexPrincess_01);
 	GameTalkLayer->Set_ReuseTexture(3, TanxlOD::TexTextBackGround_01);
@@ -505,6 +513,13 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 		this->_Clear_Function = false;
 	}
 
+	if ((!Character->Health()->Is_Alive()) && (_Draw_Status != 3) && (_Draw_Status != 4))
+	{
+		_Draw_Status = 3;
+		IEB->Set_Key_Enable(false);
+		Character->Money()->Pay_Money(Character->Money()->Get_Money());
+	}
+
 	if (_Draw_Status == 5)
 	{
 		if (this->_Middle_Frame == 0)
@@ -602,7 +617,23 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 	}
 	else
 	{
-		if (_Draw_Status == 3)
+		if (_Draw_Status == GAME_START_MENU)
+		{
+			if (IEB->Check_Key_Press(this->_Main_Window))
+			{
+				_Draw_Status = 5;
+				this->_Middle_Frame = 0;
+			}
+		}
+		else if (_Draw_Status == 2)
+		{
+			if (IEB->Check_Key_Press(this->_Main_Window))
+			{
+				_Draw_Status = 5;
+				this->_Middle_Frame = 0;
+			}
+		}
+		else if (_Draw_Status == 3)
 		{
 			_Draw_Status = 4;
 			this->_Game_Status = GAME_PLAYER_DEAD;
@@ -720,30 +751,6 @@ void OpenGL_Draw::Render_Once(GameStateBase* State)
 	}
 
 	glBindVertexArray(_vao[1]);
-
-	if (_Draw_Status == 0)
-	{
-		if (IEB->Check_Key_Press(this->_Main_Window))
-		{
-			_Draw_Status = 5;
-			this->_Middle_Frame = 0;
-		}
-	}
-	else if (_Draw_Status == 2)
-	{
-		if (IEB->Check_Key_Press(this->_Main_Window))
-		{
-			_Draw_Status = 5;
-			this->_Middle_Frame = 0;
-		}
-	}
-
-	if ((!Character->Health()->Is_Alive()) && (_Draw_Status != 3) && (_Draw_Status != 4))
-	{
-		_Draw_Status = 3;
-		IEB->Set_Key_Enable(false);
-		Character->Money()->Pay_Money(Character->Money()->Get_Money());
-	}
 
 	if (!glfwWindowShouldClose(_Main_Window))
 	{
@@ -1060,48 +1067,46 @@ bool TextureMemoryControl::Check_Texture(short Layer_Id) const
 	return false;
 }
 
-bool TextureMemoryControl::Append_Texture(SLayerId_AndTexture LiaT, bool Is_Dynamic)
+int TextureMemoryControl::Append_Dynamic_Texture(SLayerId_AndTexture LiaT)
 {
-	if (Is_Dynamic)
+	const int Texture_OffSet{ 6 };
+	if ((LiaT._Texture_Count + this->_DynamicTextureS) < this->_DynamicSize)
 	{
-		if ((LiaT._Texture_Count + this->_DynamicTextureS) < this->_DynamicSize)
-		{
-			this->_LayerDynamic[this->_CurDynamic++] = *(new SLayerId_AndTexture(LiaT));
-			this->_DynamicTextureS += LiaT._Texture_Count;
-			return true;
-		}
-		else
-		{
-			int Remove_Count{ 0 };
-			for (; Remove_Count < this->_CurDynamic; ++Remove_Count)
-			{
-				this->_DynamicTextureS -= this->_LayerDynamic[Remove_Count]._Texture_Count;
-				delete &this->_LayerDynamic[Remove_Count];
-				if ((LiaT._Texture_Count + this->_DynamicTextureS) < this->_DynamicSize)
-				{
-					this->_LayerDynamic[this->_CurDynamic++] = *(new SLayerId_AndTexture(LiaT));
-					this->_DynamicTextureS += LiaT._Texture_Count;
-					break;
-				}
-			}
-			for (int i{ 0 }; (i + Remove_Count) < this->_CurDynamic; ++i)
-			{
-				this->_LayerDynamic[i] = this->_LayerDynamic[Remove_Count + i];
-			}
-			return true;
-		}
+		this->_LayerDynamic[this->_CurDynamic++] = *(new SLayerId_AndTexture(LiaT));
+		this->_DynamicTextureS += LiaT._Texture_Count;
+		return this->_CurDynamic - 1 + Texture_OffSet;
 	}
 	else
 	{
-		if ((this->_CurStatic + LiaT._Texture_Count) < this->_StaticSize)
+		int Remove_Count{ 0 };
+		for (; Remove_Count < this->_CurDynamic; ++Remove_Count)
 		{
-			if (LiaT._Texture_Count != 1)//静态区仅支持包含一个纹理的绘制层
-				return false;
-			this->_LayerStatic[this->_StaticSize++] = *(new SLayerId_AndTexture(LiaT));
-			return true;
+			this->_DynamicTextureS -= this->_LayerDynamic[Remove_Count]._Texture_Count;
+			delete& this->_LayerDynamic[Remove_Count];
+			if ((LiaT._Texture_Count + this->_DynamicTextureS) < this->_DynamicSize)
+			{
+				this->_LayerDynamic[this->_CurDynamic++] = *(new SLayerId_AndTexture(LiaT));
+				this->_DynamicTextureS += LiaT._Texture_Count;
+				break;
+			}
 		}
+		for (int i{ 0 }; (i + Remove_Count) < this->_CurDynamic; ++i)
+		{
+			this->_LayerDynamic[i] = this->_LayerDynamic[Remove_Count + i];
+		}
+		return this->_CurDynamic - Remove_Count - 1 + Texture_OffSet;
 	}
-	return false;
+	return -1;
+}
+
+int TextureMemoryControl::Append_Static_Texture() const
+{
+	const int Texture_OffSet{ 6 };
+	if ((this->_CurStatic + 1) < this->_StaticSize)
+	{
+		return this->_CurStatic + Texture_OffSet;
+	}
+	return -1;
 }
 
 void TextureMemoryControl::Init_Static()
