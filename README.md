@@ -124,10 +124,10 @@ This list tracks **actual development progress** (newest at the bottom).
 - Version 0.5 Build 20 — TURBO 40 — 2026/05/29
 - Version 0.5 Build 31 — TURBO 41 — 2026/06/30
 - Version 0.5 Build 41 — TURBO 42 — 2026/08/04
-- Version 0.5 Build 50 - TURBO 43 - 2026/08/27
-- Version 0.5 Build 65 - TURBO 44 - 2026/10/08
-- Version 0.5 Build 80 - TURBO 45 - 2026/11/23
-- Version 0.5 Build 87 - ULTRA 01 - 2026/12/10
+- Version 0.5 Build 50 — TURBO 43 — 2026/08/27
+- Version 0.5 Build 65 — TURBO 44 — 2026/10/08
+- Version 0.5 Build 80 — TURBO 45 — 2026/11/23
+- Version 0.5 Build 87 — ULTRA 01 — 2026/12/10
 
 ---
 
