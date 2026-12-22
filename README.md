@@ -103,7 +103,7 @@ This list tracks **actual development progress** (newest at the bottom).
 - [Version 0.3 Build 06 — TURBO 19 — 2024/04/07](https://github.com/NormanGrimes/Tanxl_GameEngine/commit/a4e3350dac8e38d9e5a9cdea44363fe828f67b53)
 - [Version 0.3 Build 16 — TURBO 20 — 2024/05/21](https://github.com/NormanGrimes/Tanxl_GameEngine/commit/33795ff366eadd764a4506654dbb07b6f56f0c24)
 - [Version 0.3 Build 22 — TURBO 21 — 2024/06/13](https://github.com/NormanGrimes/Tanxl_GameEngine/commit/7549a941f4ed604284efb41219a4060055eba09e)
-- Version 0.3 Build 31 — TURBO 22 — 2024/07/10
+- [Version 0.3 Build 31 — TURBO 22 — 2024/07/10](https://github.com/NormanGrimes/Tanxl_GameEngine/commit/27f0640be4248c557dac7345d3a0df7f998d00c2)
 - Version 0.3 Build 42 — TURBO 23 — 2024/08/14
 - Version 0.3 Build 52 — TURBO 24 — 2024/09/24
 - Version 0.3 Build 59 — TURBO 25 — 2024/10/28
@@ -124,6 +124,10 @@ This list tracks **actual development progress** (newest at the bottom).
 - Version 0.5 Build 20 — TURBO 40 — 2026/05/29
 - Version 0.5 Build 31 — TURBO 41 — 2026/06/30
 - Version 0.5 Build 41 — TURBO 42 — 2026/08/04
+- Version 0.5 Build 50 - TURBO 43 - 2026/08/27
+- Version 0.5 Build 65 - TURBO 44 - 2026/10/08
+- Version 0.5 Build 80 - TURBO 45 - 2026/11/23
+- Version 0.5 Build 87 - ULTRA 01 - 2026/12/10
 
 ---
 
