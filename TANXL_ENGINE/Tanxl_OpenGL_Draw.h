@@ -36,6 +36,7 @@
 // 游戏主角的纹理移入静态区绘制
 // 纹理内存管理类添加纹理接口拆分为两个
 // 绘制循环中有关游戏状态的变量转移到显示接口
+// 移除游戏状态的设置与获取接口
 
 #pragma once
 
@@ -520,16 +521,6 @@ namespace TanxlOD
 	};
 }
 
-enum EGame_Status
-{
-	GAME_NO_STATUS = -1,
-	GAME_START_MENU,
-	GAME_PLAYER_ACTIVE,
-	GAME_STORE_BUYING_PAGE,
-	GAME_PLAYER_DEAD,
-	GAME_PLAYER_STATUS_DISPLAY
-};
-
 struct ReuseTextureInfor
 {
 	ReuseTextureInfor(int ShaderLocation, int ReuseTextureId, const char* ReuseTexture)
@@ -675,7 +666,6 @@ public:
 	void Set_PreMove(int PreMoveX, int PreMoveY);
 	void Set_DisplaySize(int WindowWidth, int WindowHeight);
 	void Set_Max_Middle_Frame(int Max_Middle_Frame);
-	void Set_Game_Status(EGame_Status Game_Status);
 	void Set_Scene_Stop(bool Enable);
 	//编号不变 替换为新纹理
 	void Reinit_Texture(int CurrentId, const char* Texture);
@@ -689,7 +679,6 @@ public:
 	//获取预载的数值
 	int Get_PreLoad() const;
 	double Get_DeltaTime() const;
-	EGame_Status Get_Game_Status() const;
 	//获取OpenGL窗口
 	GLFWwindow* Get_Window()const;
 private:

@@ -234,6 +234,12 @@ unsigned InsertEventBase::Get_Insert_Status() const
 	}
 }
 
+int InsertEventBase::Append_ButtonLayer()
+{
+	this->_ButtonPage.push_back(new ButtonPage());
+	return static_cast<int>(this->_ButtonPage.size()) - 1;
+}
+
 const std::string InsertEventBase::Get_Version()
 {
 	return Tanxl_ClassBase::Get_Version();
@@ -292,3 +298,22 @@ InsertEventBase& InsertEventBase::operator=(const InsertEventBase&)
 	return *this;
 }
 
+PushButton::PushButton(int MinX, int MaxX, int MinY, int MaxY) :
+	_Min_RangeX(MinX), _Max_RangeX(MaxX), _Min_RangeY(MinY), _Max_RangeY(MaxY) {}
+
+ButtonPage::ButtonPage() :_Buttons(), _Bind_LayerId(-1), _Enable_Status(false) {}
+
+bool ButtonPage::Get_Enable_Status() const
+{
+	return this->_Enable_Status;
+}
+
+void ButtonPage::Set_Enable(bool Enable)
+{
+	this->_Enable_Status = Enable;
+}
+
+void ButtonPage::Set_Bound_Id(int Id)
+{
+	this->_Bind_LayerId = Id;
+}

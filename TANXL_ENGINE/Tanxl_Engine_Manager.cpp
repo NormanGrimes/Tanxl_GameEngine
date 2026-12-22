@@ -255,7 +255,7 @@ void Tanxl_Engine::Engine_Sound_Play_BackGround(bool Enable_Play)
 {
 	if (Enable_Play)
 	{
-		if (this->Tanxl_Engine_OpenGL_Draw->Get_Game_Status() == GAME_PLAYER_ACTIVE)
+		if (Tanxl_Engine_Base::GameStatus == GAME_PLAYER_ACTIVE)
 		{
 			this->Tanxl_Engine_SoundBase->Play_BackGround_Music();
 		}

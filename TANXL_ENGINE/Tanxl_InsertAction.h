@@ -37,6 +37,9 @@
 // 鼠标点击时输出当前坐标
 // 增加重载版本的最大移动距离设置接口
 // 移除自动计算距离接口
+// 新增按键类
+// 增加按键页面类
+// 增加添加按键页面的接口
 
 #pragma once
 
@@ -150,6 +153,31 @@ private:
 	bool* _KeyPressed;
 };
 
+class PushButton
+{
+public:
+	PushButton(int MinX, int MaxX, int MinY, int MaxY);
+private:
+	int _Min_RangeX;
+	int _Max_RangeX;
+	int _Min_RangeY;
+	int _Max_RangeY;
+};
+
+class ButtonPage
+{
+public:
+	ButtonPage();
+
+	bool Get_Enable_Status() const;
+	void Set_Enable(bool Enable);
+	void Set_Bound_Id(int Id);
+private:
+	bool _Enable_Status;
+	int _Bind_LayerId;
+	std::vector<PushButton> _Buttons;
+};
+
 class InsertEventBase : public Tanxl_ClassBase
 {
 public:
@@ -162,6 +190,7 @@ public:
 	//获取到当前移动操作是否导致移动到地图边缘
 	short Get_Reach_Edge() const;
 	unsigned Get_Insert_Status() const;
+	int Append_ButtonLayer();
 	const std::string Get_Version();
 	//移除最近一个添加的按键功能
 	Tanxl_Coord<double> Get_Mouse_Location() const;
@@ -193,6 +222,8 @@ private:
 	void AutoCheck(Tanxl_Coord<float>& Screen_Move, Tanxl_Coord<float>& Move_Distance);
 	//_KeyNameS 所有已注册输入事件名称的容器
 	std::vector<int> _KeyNameS;
+	//_ButtonPage 记录任意页面的按键
+	std::vector<ButtonPage*> _ButtonPage;
 	//_Is_Reach_Edge 用于标记当前移动操作是否到达了地图边缘 0为未到达边缘 1为左边缘 2为右边缘 3为上边缘 4为下边缘
 	short _Is_Reach_Edge{ 0 };
 	//_Insert_Status 第二版移动状态变量 包含更多状态

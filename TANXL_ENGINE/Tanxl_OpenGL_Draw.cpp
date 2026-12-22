@@ -4,11 +4,11 @@
 
 #include <Windows.h>
 
-const static int Health_Slot_Length{ 22 };
+const static int Health_Slot_Length{ 20 };
 const static std::string MainVersion{ "3" };
-const static std::string SubVersion{ "31" };
+const static std::string SubVersion{ "35" };
 const static std::wstring wMainVersion{ L"3" };
-const static std::wstring wSubVersion{ L"31" };
+const static std::wstring wSubVersion{ L"35" };
 
 static FontBase* Font{ &FontBase::GetFontBase() };
 
@@ -390,11 +390,6 @@ void OpenGL_Draw::Set_Max_Middle_Frame(int Max_Middle_Frame)
 	this->_Max_Middle_Frame = Max_Middle_Frame;
 }
 
-void OpenGL_Draw::Set_Game_Status(EGame_Status Game_Status)
-{
-	this->_Game_Status = Game_Status;
-}
-
 void OpenGL_Draw::Set_Scene_Stop(bool Enable)
 {
 	this->_Is_Scene_Stop = Enable;
@@ -419,7 +414,7 @@ void OpenGL_Draw::Reload_MotionTexture()
 {
 	static InsertEventBase* IEB{ &InsertEventBase::GetInsertBase() };
 	unsigned Insert_Status{ IEB->Get_Insert_Status() };
-	if (this->_Game_Status == GAME_PLAYER_ACTIVE)
+	if (Tanxl_Engine_Base::GameStatus == GAME_PLAYER_ACTIVE)
 	{
 		static unsigned LastStatus{ Insert_Status };
 		if (Insert_Status & 0x01)
@@ -473,11 +468,6 @@ int OpenGL_Draw::Get_PreLoad() const
 double OpenGL_Draw::Get_DeltaTime() const
 {
 	return this->_Delta_Time;
-}
-
-EGame_Status OpenGL_Draw::Get_Game_Status() const
-{
-	return this->_Game_Status;
 }
 
 void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
@@ -539,8 +529,8 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 
 		if (this->_Middle_Frame > this->_Max_Middle_Frame / 2.0f)
 		{
-			this->_Game_Status = GAME_PLAYER_ACTIVE;
-			Character->Health()->Set_Health(22, 22);
+			Tanxl_Engine_Base::GameStatus = GAME_PLAYER_ACTIVE;
+			Character->Health()->Set_Health(20, 20);
 
 			GameStateLayer->Reload_Texture();
 			GameStateLayer->Set_UniformValue(7, 0);
@@ -564,7 +554,7 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 		}
 		else
 		{
-			this->_Game_Status = GAME_START_MENU;
+			Tanxl_Engine_Base::GameStatus = GAME_START_MENU;
 		}
 
 		if (this->_Middle_Frame > this->_Max_Middle_Frame)
@@ -585,12 +575,12 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 		{
 			State->Reload_State_Data(this->_PreLoads, this->_StateInfor);
 			Update_VertData(this->_StateInfor);
-			Character->Health()->Set_Health(22, 22);
-			this->_Game_Status = GAME_START_MENU;
+			Character->Health()->Set_Health(20, 20);
+			Tanxl_Engine_Base::GameStatus = GAME_START_MENU;
 		}
 		else
 		{
-			this->_Game_Status = GAME_PLAYER_DEAD;
+			Tanxl_Engine_Base::GameStatus = GAME_PLAYER_DEAD;
 			
 			GameStateLayer->Reload_Texture();
 			GameStateLayer->Set_UniformValue(7, 0);
@@ -636,7 +626,7 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 		else if (_Draw_Status == 3)
 		{
 			_Draw_Status = 4;
-			this->_Game_Status = GAME_PLAYER_DEAD;
+			Tanxl_Engine_Base::GameStatus = GAME_PLAYER_DEAD;
 			SB->Play_Sound("music/Game_Over.wav");
 			SB->Random_BackGround_Music();
 			Tips->Update_Count();
@@ -665,7 +655,7 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 		}
 	}
 
-	if (this->_Game_Status == GAME_START_MENU)
+	if (Tanxl_Engine_Base::GameStatus == GAME_START_MENU)
 	{
 		glBindVertexArray(0);
 		glBindVertexArray(_vao[2]);
@@ -699,7 +689,7 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 	}
 
 	Font->Set_FontColor(glm::vec3(0.8, 0.2f, 0.2f));
-	if ((this->_Game_Status == GAME_START_MENU) || (this->_Game_Status == GAME_PLAYER_DEAD))
+	if ((Tanxl_Engine_Base::GameStatus == GAME_START_MENU) || (Tanxl_Engine_Base::GameStatus == GAME_PLAYER_DEAD))
 	{
 		//std::cout << "Exac :" << IEB->Get_Mouse_Location()._Coord_X << " _ " << IEB->Get_Mouse_Location()._Coord_Y << std::endl;
 		if ((IEB->Get_Mouse_Location()._Coord_X > 80) && (IEB->Get_Mouse_Location()._Coord_X < 880) &&
@@ -708,7 +698,7 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 		else
 			Font->RenderText(Tips->GetTips(), 100.0f, 250.0f, 0.7f);
 	}
-	else if (this->_Game_Status == GAME_PLAYER_ACTIVE)
+	else if (Tanxl_Engine_Base::GameStatus == GAME_PLAYER_ACTIVE)
 	{
 		if (Font->Get_Language() == LANGUAGE_CHINESE)
 			Font->RenderText(Tips->Get_PlayerCoinName() + L": " + std::to_wstring(Character->Money()->Get_Money()), 800.0f, 28.0f, 0.5f, 1);
@@ -732,7 +722,7 @@ void OpenGL_Draw::display(GLFWwindow* window, GameStateBase* State)
 	}
 
 	glBindVertexArray(0);
-	Last_Status = this->_Game_Status;
+	Last_Status = Tanxl_Engine_Base::GameStatus;
 }
 
 void OpenGL_Draw::Render_Once(GameStateBase* State)

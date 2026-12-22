@@ -8,6 +8,7 @@
 // 优化引擎基础类的内存空间
 // 完成中文字符的显示功能
 // 引擎基础类移除名称成员
+// 游戏状态的枚举定义移入全局
 
 #pragma once
 
@@ -24,6 +25,21 @@ enum ECurren_Language
 	LANGUAGE_FRENCH,
 	LANGUAGE_RUSSIAN,
 	LANGUAGE_JAPANESE
+};
+
+enum EGame_Status
+{
+	GAME_NO_STATUS = -1,
+	GAME_START_MENU,
+	GAME_PLAYER_ACTIVE,
+	GAME_STORE_BUYING_PAGE,
+	GAME_PLAYER_DEAD,
+	GAME_PLAYER_STATUS_DISPLAY
+};
+
+namespace Tanxl_Engine_Base
+{
+	static EGame_Status GameStatus{ GAME_START_MENU };
 };
 
 class Tanxl_ClassBase
